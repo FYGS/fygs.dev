@@ -62,6 +62,7 @@ test.describe("access control (fr)", () => {
     "/fr/admin/subscriptions",
     "/fr/admin/enrollments",
     "/fr/admin/certificates",
+    "/fr/admin/mcp",
   ];
 
   // the sidebar hides these for an instructor, but typing the URL must not be enough
@@ -74,6 +75,7 @@ test.describe("access control (fr)", () => {
     "reviews",
     "reviews/analytics",
     "reviews/moderation",
+    "mcp",
   ];
 
   test("an instructor reaches the back office but not the admin-only pages", async ({ page }) => {

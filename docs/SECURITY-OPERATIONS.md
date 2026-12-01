@@ -19,6 +19,7 @@ stay in [security-ops-2026-10.md](security-ops-2026-10.md).
 | `DISPOSABLE_EMAIL_EXTRA_DOMAINS`, `EMAIL_DOMAIN_ALLOWLIST` | Comma-separated: add disposable-address providers without a deploy, or exempt a domain that was listed by mistake. | |
 | `S3_PUBLIC_URL`, `S3_IMAGES_PUBLIC_URL`, `IMAGE_REMOTE_HOSTS` | Hosts the image optimiser may fetch from. **Read at build time**: they must be build variables (Coolify: "Build variable"), not only runtime ones. Without them uploaded cover images stop displaying after a build. | A build warning `No storage host for the image optimiser` says so. |
 | `STRIPE_ALLOW_PROMOTION_CODES` | `true` (exactly) to allow promotion codes at checkout (default off). A 100 % code grants access for free. | |
+| `MCP_AUTHORING_ENABLED` | `true` (exactly) turns on `POST /api/mcp`, the authoring server for AI assistants (section 7). Anything else: the route answers 404. | Off by default; a typo keeps it off. |
 
 ## 2. Content-Security-Policy and the nonce switch
 
@@ -94,5 +95,30 @@ rate limits.
 3. **Fix** on a branch, with a test that fails before and passes after; deploy.
 4. **Tell**: a personal-data breach has to be notified to the CNIL within 72 hours and to the people concerned when the risk is high.
 5. **Learn**: add the case to the audit tracker and a regression test.
+
+## 7. MCP authoring server (AI assistants writing course drafts)
+
+Design and limits: [specs/mcp-authoring.md](specs/mcp-authoring.md). In short: an assistant (Claude Code, Claude.ai) calls `POST /api/mcp` with a personal access token and writes **drafts** of courses with a dedicated INSTRUCTOR account. No tool publishes, deletes, or touches prices and access (a test freezes the list of tools).
+
+**Switch.** `MCP_AUTHORING_ENABLED=true` turns the route on; unset, it answers 404. Staging first; production only after a review of drafts written on staging.
+
+**The account.** One dedicated INSTRUCTOR account (display name "Assistant IA FYGS", technical address under the site's domain), second factor enrolled (an instructor without one is refused, like everywhere). Never ADMIN: a token of an administrator cannot be created and is refused if the role changes later. Courses it writes are owned by it; reassign them to the real instructor in the admin before publishing.
+
+**Tokens** (`/admin/mcp`, administrators only; `scripts/mcp-token.ts` does the same from a terminal).
+- Create: pick the account, a name that says where the token lives ("Claude Code, portable de X"), a duration (90 days at most), and the scopes: `read` (programme, audit) and/or `draft:write`. The clear token is shown **once**. Only its SHA-256 is stored; nobody, including us, can read it again.
+- Where to keep it: the assistant's own configuration (for Claude Code, `claude mcp add --transport http … --header "Authorization: Bearer …"`, stored in the user's `~/.claude.json`). Never in the repository, in a chat, or in a ticket.
+- **Rotate** (every 90 days, before the expiry shown in the list): create the new token, put it in the assistant's configuration, check that it connects, then revoke the old one. Revocation takes effect at the next request.
+- **Revoke at once** when a laptop is lost, a token was pasted somewhere, or the account looks misused. If in doubt, also set `MCP_AUTHORING_ENABLED` to anything but `true` and redeploy: the route answers 404 to everybody.
+- Expired and revoked tokens stay in the list for the record.
+
+**What is limited.** 120 requests per minute per address (fails closed if Redis is down); 500 writes per account per rolling 24 hours; 50 courses per account; 100 000 characters per lesson; HTML that runs code and API keys that look real are refused in lesson text; published courses are never written to.
+
+**What to watch.** The `AuditLog` table: `mcp.token_created` and `mcp.token_revoked` (who, when, which token id), and one `mcp.write` row per change (`metadata.tool`, `metadata.tokenId`, `via: "mcp"`). A burst of `mcp.write` rows, or writes at hours nobody works, is the signal to revoke. The list in `/admin/mcp` shows the last use of each token.
+
+**Before turning it on in production.**
+- [ ] The account exists, has the INSTRUCTOR role and its second factor (`/admin/users`).
+- [ ] A token with the smallest scope that does the job (`read` first), 90 days or less.
+- [ ] A draft written on staging has been read in the builder, and its lessons checked against sources.
+- [ ] Nobody expects the assistant to publish: a human reads, reassigns, sets the price and publishes.
 
 Report a vulnerability: see [SECURITY.md](../SECURITY.md).
