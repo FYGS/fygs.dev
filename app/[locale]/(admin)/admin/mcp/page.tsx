@@ -30,13 +30,13 @@ export default async function McpTokensPage() {
           Un jeton permet à un assistant IA (Claude Code, Claude.ai) d&apos;écrire des <strong>brouillons</strong> de formations avec le compte INSTRUCTOR
           dédié. Il ne publie, ne supprime et ne touche ni aux prix ni aux accès. Il expire au plus tard après {MCP_TOKEN_MAX_DAYS} jours et se révoque ici.
         </p>
-        <p role="status" className="text-sm">
-          Point d&apos;accès :{" "}
-          {enabled ? <Badge>Activé</Badge> : <Badge variant="secondary">Désactivé</Badge>}{" "}
+        <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
+          <span>Point d&apos;accès :</span>
+          {enabled ? <Badge>Activé</Badge> : <Badge variant="secondary">Désactivé</Badge>}
           <span className="text-muted-foreground">
             {enabled ? "il répond sur /api/mcp." : "il répond 404 tant que MCP_AUTHORING_ENABLED n'est pas « true » dans l'environnement."}
           </span>
-        </p>
+        </div>
       </header>
 
       <section aria-labelledby="create-token" className="space-y-3">
