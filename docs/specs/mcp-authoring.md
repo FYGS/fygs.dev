@@ -213,3 +213,19 @@ Définition de fini, comme les autres chantiers : `tsc` 0, `eslint` 0, tests uni
 ## Amendements
 
 **Amendement 1 (2026-12-01)** : réponses Q1 à Q4 (§11) ; exigence de complétude et de profondeur (§1) ; ajout des tools de supports, FAQ, champs publics, étiquettes, drapeaux de leçon et `audit_course` (§6) ; processus obligatoire, règles anti-contenu générique et matrice de complétude (§8.1 à 8.3) ; étape M6.
+
+**Amendement 2 (2026-12-01), étape M2** : les tools d'écriture (`create_course`, `update_course_info`, `add_module`, `rename_module`, `reorder_modules`, `add_lesson`, `update_lesson`, `reorder_lessons`, `move_lesson`, `add_resource`, `reorder_resources`, `set_lesson_flags`) ne sont **enregistrés que pour un jeton portant `draft:write`** ; un jeton `read` ne les voit pas. Précisions de comportement non écrites plus haut :
+- une formation **publiée est refusée** en écriture (« le MCP n'écrit que dans des brouillons ») : une modification y serait visible des apprenants sur le champ ; il faut la dépublier dans le builder ;
+- plafonds : 500 écritures par compte et par 24 h glissantes (comptées dans `AuditLog`, action `mcp.write`), 50 formations par compte, 100 000 caractères par leçon ;
+- le texte d'une leçon est contrôlé par `lint_lesson` : HTML actif et clé d'API réelle **refusent** l'écriture, les autres constats reviennent en `warnings` ;
+- `dryRun` vérifie le schéma, la propriété de la formation, son état (brouillon) et le plafond, mais **pas** les règles métier fines (longueurs, adresses, ordre), vérifiées à l'appel réel ;
+- `update_course_info` couvre titre, description, catégorie, niveau, objectifs ; `faq`, champs publics, étiquettes et `previewEnabled` restent pour M3 (`set_course_extras`, `list_tags`, `set_course_tags`) ; les quiz, l'examen et les supports aussi ;
+- chaque écriture réussie renvoie le plan résultant (`outline` : modules et leçons avec identifiants, ordre, statut).
+
+**Amendement 3 (2026-12-01), étape M3** : cinq tools d'écriture (`set_module_quiz`, `set_final_exam`, `set_module_support`, `set_course_extras`, `set_course_tags`) et deux de lecture (`audit_course`, `list_tags`), deux ressources et deux prompts. Précisions :
+- le guide d'écriture et le format de lab sont **dans le code** (`lib/mcp/guide.ts`) et non dans `content/authoring-guide.md` : le build standalone les embarque sans règle de traçage de fichiers ; un test vérifie que les guides ne nomment que des tools existants et reprennent les seuils de l'audit ;
+- `set_module_quiz` et `set_module_support` **créent** ou, avec `quizId` / `supportId`, **remplacent** ; sans identifiant et avec un quiz ou un support déjà présent, l'appel est refusé (pas de doublon sur un nouvel essai du modèle) ;
+- la **explication de chaque question est obligatoire** (20 caractères au moins), plus stricte que le builder ;
+- `set_final_exam` enregistre toujours l'examen **non publié** ; un humain le publie. `set_course_extras` ne porte ni `objectives` (déjà dans `update_course_info`) ni prix, offre, vignette ; un champ inconnu est ignoré par le schéma, et un appel sans champ connu est refusé ;
+- `set_course_tags` : 8 étiquettes au plus, toutes existantes, sinon refus sans rien écrire ;
+- `audit_course` renvoie des constats `required` / `recommended` (aucune note), par formation, module et leçon, plus `forHumans` (relecture, réassignation, publication, vignette, prix, examen). Seuils : 3 à 8 objectifs, 3 questions de FAQ, 3 leçons par module, 6 questions de quiz et au moins une par leçon, 2 questions d'examen par module, 8 à 12 minutes de lecture hors lab. Un lab est reconnu à deux de ses sections (Objectif, Énoncé, Critères de réussite, Solution) ; la couverture des leçons par le quiz est mesurée par le nombre de questions, non par leur sens.

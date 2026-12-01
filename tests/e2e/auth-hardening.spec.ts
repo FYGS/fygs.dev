@@ -20,10 +20,15 @@ async function fillLogin(page: import("@playwright/test").Page, email: string, p
 
 async function enterCode(page: import("@playwright/test").Page, code: string) {
   // The form is server-rendered: a value typed before React hydrates is lost and the button stays disabled, so type again until it takes
+  // On a loaded runner the page can stay unhydrated for a long time (one CI run never got there in 15 s): after a few
+  // failed attempts, load it again (the two-factor cookie survives a reload) instead of typing into a dead form.
+  let attempts = 0;
   await expect(async () => {
+    attempts += 1;
+    if (attempts > 3 && attempts % 3 === 1) await page.reload();
     await page.locator("#two-factor-code").fill(code);
     await expect(page.getByRole("button", { name: "Vérifier" })).toBeEnabled({ timeout: 1_000 });
-  }).toPass({ timeout: 15_000 });
+  }).toPass({ timeout: 40_000 });
 }
 
 const HOSTILE = ["https://evil.example/phish", "//evil.example/phish", "javascript:window.__pwned=1", "/\\evil.example"];

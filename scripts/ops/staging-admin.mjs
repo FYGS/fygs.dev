@@ -9,7 +9,7 @@
  * Credentials live OUTSIDE the repository: ~/.config/fygs-dev/staging-admin.env (STAGING_URL, STAGING_ADMIN_EMAIL,
  * STAGING_ADMIN_PASSWORD, and after `enroll` STAGING_ADMIN_TOTP_SECRET). Nothing secret is ever printed.
  */
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { readFileSync, writeFileSync, appendFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -21,7 +21,7 @@ function readEnv() {
   const out = {};
   for (const line of readFileSync(ENV_FILE, "utf8").split(/\r?\n/)) {
     const i = line.indexOf("=");
-    if (i > 0 && !line.startsWith("#")) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    if (i > 0 && !line.startsWith("#")) out[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^(["'])(.*)\1$/, "$2");
   }
   return out;
 }
@@ -53,10 +53,10 @@ class Client {
   cookieHeader() {
     return [...this.jar].map(([k, v]) => `${k}=${v}`).join("; ");
   }
-  async post(path, body) {
+  async post(path, body, extraHeaders = {}) {
     const res = await fetch(this.base + path, {
       method: "POST",
-      headers: { "content-type": "application/json", origin: this.base, cookie: this.cookieHeader() },
+      headers: { "content-type": "application/json", origin: this.base, cookie: this.cookieHeader(), ...extraHeaders },
       body: JSON.stringify(body),
       redirect: "manual",
     });
@@ -81,9 +81,35 @@ class Client {
   }
 }
 
+/**
+ * The proof-of-work an honest client pays on sign-in (lib/anti-automation/pow.ts): GET /api/pow?action=sign-in gives a
+ * signed challenge, the client finds a counter such that SHA-256(`<token>:<counter>`) starts with `difficulty` zero
+ * bits, waits the minimum age, and sends `x-human-proof: <token>~<counter>`. Returns {} when the server asks for none.
+ */
+async function humanProof(base, action) {
+  const res = await fetch(`${base}/api/pow?action=${action}`);
+  const challenge = await res.json();
+  if (!challenge.enforced) return {};
+  const issuedAt = Date.now();
+  for (let counter = 0; ; counter++) {
+    const digest = createHash("sha256").update(`${challenge.token}:${counter}`, "utf8").digest();
+    let bits = 0;
+    for (const byte of digest) {
+      if (byte === 0) { bits += 8; continue; }
+      bits += Math.clz32(byte) - 24;
+      break;
+    }
+    if (bits >= challenge.difficulty) {
+      const wait = challenge.minAgeMs + 100 - (Date.now() - issuedAt);
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      return { "x-human-proof": `${challenge.token}~${counter}` };
+    }
+  }
+}
+
 async function signIn(env) {
   const c = new Client(env.STAGING_URL);
-  const r = await c.post("/api/auth/sign-in/email", { email: env.STAGING_ADMIN_EMAIL, password: env.STAGING_ADMIN_PASSWORD });
+  const r = await c.post("/api/auth/sign-in/email", { email: env.STAGING_ADMIN_EMAIL, password: env.STAGING_ADMIN_PASSWORD }, await humanProof(env.STAGING_URL, "sign-in"));
   if (r.status !== 200) throw new Error(`sign-in refused (HTTP ${r.status})`);
   return { c, twoFactor: Boolean(r.json?.twoFactorRedirect) };
 }
@@ -99,9 +125,11 @@ async function enroll() {
   if (!secret) throw new Error(`enable failed (HTTP ${enable.status})`);
   const verify = await c.post("/api/auth/two-factor/verify-totp", { code: totp(secret) });
   if (verify.status !== 200) throw new Error(`verification failed (HTTP ${verify.status})`);
+  // the credentials file may have no final newline: the secret would be glued to the last line (the password)
+  const separator = readFileSync(ENV_FILE, "utf8").endsWith("\n") ? "" : "\n";
   appendFileSync(
     ENV_FILE,
-    `STAGING_ADMIN_TOTP_SECRET=${secret}\n${enable.json.backupCodes?.length ? `STAGING_ADMIN_BACKUP_CODES=${enable.json.backupCodes.join(",")}\n` : ""}`,
+    `${separator}STAGING_ADMIN_TOTP_SECRET=${secret}\n${enable.json.backupCodes?.length ? `STAGING_ADMIN_BACKUP_CODES=${enable.json.backupCodes.join(",")}\n` : ""}`,
   );
   console.log("second factor enrolled; secret and backup codes saved in the credentials file");
 }
