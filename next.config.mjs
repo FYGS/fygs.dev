@@ -185,7 +185,14 @@ const nextConfig = {
   },
   // Performance optimizations
   // lucide-react, date-fns and recharts are optimised by default; these are barrel-heavy too.
+  // The type check is its own CI job (`tsc --noEmit`); the jobs that only build can skip the second pass (about a minute)
+  // with NEXT_BUILD_SKIP_TYPECHECK=1. The image built for deployment keeps it.
+  typescript: { ignoreBuildErrors: process.env.NEXT_BUILD_SKIP_TYPECHECK === "1" },
   experimental: {
+    // Compile the server bundles and trace the build output in parallel workers
+    webpackBuildWorker: true,
+    parallelServerCompiles: true,
+    parallelServerBuildTraces: true,
     optimizePackageImports: ["framer-motion", "@radix-ui/react-icons", "react-icons/fa6"],
     // Server actions are public POST endpoints: they only accept requests whose Origin is this site (and the public host
     // when a proxy forwards its own), and a body of at most 1 MB.

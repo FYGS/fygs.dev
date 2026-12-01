@@ -43,7 +43,11 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NODE_OPTIONS=--max_old_space_size=4096
 
 # The build needs no database, cache or payment key (same placeholders as the CI build); none of them is kept in the image.
-RUN pnpm prisma generate \
+# .next/cache (webpack and SWC caches) lives in a BuildKit cache mount on the build host, so the next deployment rebuilds
+# only what changed ("No build cache found" otherwise). It is not part of the image. `locked`: two builds on the same
+# host (staging and production) wait for each other instead of writing the cache together.
+RUN --mount=type=cache,id=fygs-next-cache,target=/app/.next/cache,sharing=locked \
+    pnpm prisma generate \
  && DATABASE_URL=postgresql://build:build@localhost:5432/build \
     BETTER_AUTH_SECRET=docker-build-placeholder-secret-32chars!! \
     STRIPE_SECRET_KEY=sk_test_docker_build_placeholder \
