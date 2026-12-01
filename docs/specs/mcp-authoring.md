@@ -213,3 +213,11 @@ Définition de fini, comme les autres chantiers : `tsc` 0, `eslint` 0, tests uni
 ## Amendements
 
 **Amendement 1 (2026-12-01)** : réponses Q1 à Q4 (§11) ; exigence de complétude et de profondeur (§1) ; ajout des tools de supports, FAQ, champs publics, étiquettes, drapeaux de leçon et `audit_course` (§6) ; processus obligatoire, règles anti-contenu générique et matrice de complétude (§8.1 à 8.3) ; étape M6.
+
+**Amendement 2 (2026-12-01), étape M2** : les tools d'écriture (`create_course`, `update_course_info`, `add_module`, `rename_module`, `reorder_modules`, `add_lesson`, `update_lesson`, `reorder_lessons`, `move_lesson`, `add_resource`, `reorder_resources`, `set_lesson_flags`) ne sont **enregistrés que pour un jeton portant `draft:write`** ; un jeton `read` ne les voit pas. Précisions de comportement non écrites plus haut :
+- une formation **publiée est refusée** en écriture (« le MCP n'écrit que dans des brouillons ») : une modification y serait visible des apprenants sur le champ ; il faut la dépublier dans le builder ;
+- plafonds : 500 écritures par compte et par 24 h glissantes (comptées dans `AuditLog`, action `mcp.write`), 50 formations par compte, 100 000 caractères par leçon ;
+- le texte d'une leçon est contrôlé par `lint_lesson` : HTML actif et clé d'API réelle **refusent** l'écriture, les autres constats reviennent en `warnings` ;
+- `dryRun` vérifie le schéma, la propriété de la formation, son état (brouillon) et le plafond, mais **pas** les règles métier fines (longueurs, adresses, ordre), vérifiées à l'appel réel ;
+- `update_course_info` couvre titre, description, catégorie, niveau, objectifs ; `faq`, champs publics, étiquettes et `previewEnabled` restent pour M3 (`set_course_extras`, `list_tags`, `set_course_tags`) ; les quiz, l'examen et les supports aussi ;
+- chaque écriture réussie renvoie le plan résultant (`outline` : modules et leçons avec identifiants, ordre, statut).

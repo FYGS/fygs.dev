@@ -8,6 +8,7 @@
 ## [Unreleased] - 2026-10
 
 ### Added
+- MCP authoring server, step M2: twelve draft-writing tools (`create_course`, `update_course_info`, `add_module`, `add_lesson`, `update_lesson`, `reorder_*`, `move_lesson`, `add_resource`, `set_lesson_flags`…), registered only for a token with the `draft:write` scope. They call the builder's own functions, refuse a published course and any course the account does not own, cap writes (500 per 24 h, 50 courses), refuse active HTML and real-looking secrets in lesson text, support `dryRun`, and write one audit row each. No tool publishes, deletes, or touches prices and access (a test freezes the list).
 - MCP authoring server (`POST /api/mcp`, off unless `MCP_AUTHORING_ENABLED=true`), step M1 of docs/specs/mcp-authoring.md: personal access tokens (`McpToken`, SHA-256 only, 90 days at most, bound to a dedicated INSTRUCTOR with a second factor; an administrator is refused), uniform 401, rate limit, and four read-only tools (`list_courses`, `get_curriculum`, `get_readiness`, `lint_lesson`). It cannot write, publish or delete yet. Tokens are managed with `scripts/mcp-token.ts` until the admin screen (M4).
 
 

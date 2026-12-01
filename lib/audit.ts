@@ -37,7 +37,8 @@ export type AuditAction =
   | "tag.changed"
   | "media.deleted"
   | "mcp.token_created"
-  | "mcp.token_revoked";
+  | "mcp.token_revoked"
+  | "mcp.write";
 
 export interface AuditEntry {
   actorId?: string | null;
