@@ -18,6 +18,7 @@ export const CROSS_ORIGIN_EXEMPT_PREFIXES = [
   "/api/csp-report", // sent by the browser itself, no credentials
   "/api/auth/", // better-auth runs its own origin and CSRF checks
   "/api/health",
+  "/api/mcp", // bearer token of a dedicated account, no cookie
 ] as const;
 
 export function isCrossOriginExempt(pathname: string): boolean {
