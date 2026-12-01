@@ -1,5 +1,9 @@
 name: Dependency Review
 
+# Licence gate of the dependency tree. It replaces actions/dependency-review-action: that action calls the dependency
+# review API, which needs GitHub Advanced Security, and a private repository of a personal account has none (the API
+# answered 403 on every run). Vulnerabilities are checked by audit.yml; licences by scripts/ci/check-licenses.mjs, whose
+# exceptions are documented in .github/license-exceptions.json.
 on:
   pull_request:
     branches: [ main, staging, develop ]
@@ -9,12 +13,39 @@ permissions:
 
 jobs:
   dependency-review:
+    name: dependency-review
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
-      - name: Dependency Review
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          config-file: './.github/dependency-review-config.yml'
+          node-version: '22.x'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+
+      - name: Setup pnpm cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      # Scripts are skipped: only the installed tree and its licences are read, nothing of the branch is executed
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Check licences
+        run: node scripts/ci/check-licenses.mjs

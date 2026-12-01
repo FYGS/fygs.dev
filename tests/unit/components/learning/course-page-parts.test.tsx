@@ -128,9 +128,13 @@ describe("ExamRunner", () => {
     run();
     fireEvent.click(screen.getByRole("button", { name: /Commencer l’examen/ }));
     await waitFor(() => screen.getByRole("group", { name: /1\. Q1/ }));
-    const event = new Event("beforeunload", { cancelable: true });
-    window.dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(true);
+    // The listener is registered by an effect that runs after the questions are on screen: retry until it is there
+    // (dispatching once right away raced with that effect on a loaded machine).
+    await waitFor(() => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    });
   });
 
   it("says why it cannot start, before any attempt", () => {
