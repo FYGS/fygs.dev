@@ -61,6 +61,7 @@ model User {
   twoFactors         TwoFactor[]
   examAttempts       ExamAttempt[]
   auditLogs          AuditLog[]           @relation("AuditActor")
+  mcpTokens          McpToken[]
   mediaObjects       MediaObject[]
   AnalyticsEvent     AnalyticsEvent[]
   certificates       Certificate[]
@@ -1033,6 +1034,24 @@ model ProcessedStripeEvent {
 }
 
 /// Append-only trail of privileged actions (role changes, access grants, refunds, publication, deletions).
+/// Personal access token of the MCP authoring server (docs/specs/mcp-authoring.md). Only the SHA-256 of the secret is
+/// stored; the clear text is shown once, at creation. A token belongs to one dedicated INSTRUCTOR account.
+model McpToken {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  tokenHash  String    @unique
+  /// "read", "draft:write"
+  scopes     String[]
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
 model AuditLog {
   id         String   @id @default(cuid())
   actorId    String?
