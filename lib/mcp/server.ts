@@ -5,10 +5,12 @@ import { canEditCourse } from "@/lib/curriculum/guard";
 import { getCurriculum } from "@/lib/curriculum/curriculum";
 import { loadReadiness } from "@/lib/curriculum/courses";
 import { lintLesson } from "./lint";
+import { registerWriteTools } from "./write-tools";
 import type { McpPrincipal, McpScope } from "./token";
 
 /**
- * The MCP authoring server (docs/specs/mcp-authoring.md). M1 exposes read tools only.
+ * The MCP authoring server (docs/specs/mcp-authoring.md). Read tools for every token; the draft-writing tools
+ * (lib/mcp/write-tools.ts) only for a token with the `draft:write` scope.
  *
  * The list of tool names is frozen by a test (tests/unit/mcp-tools.test.ts): a tool that publishes, deletes or touches
  * prices and access must never appear here without a spec amendment.
@@ -134,6 +136,8 @@ export function createAuthoringServer(principal: McpPrincipal): McpServer {
       return json(lintLesson(content));
     },
   );
+
+  if (principal.scopes.includes("draft:write")) registerWriteTools(server, principal);
 
   return server;
 }
