@@ -114,7 +114,7 @@ function AuthFlowVisualizer() {
         {
           label: "User Info",
           desc: "Utilise le token pour récupérer le profil",
-          code: "GET https://www.googleapis.com/oauth2/v2/userinfo\nAuthorization: Bearer ya29.a0AVvZVsp...",
+          code: "GET https://www.googleapis.com/oauth2/v2/userinfo\nAuthorization: Bearer <access_token>",
         },
       ],
       pros: ["Pas de gestion de mots de passe", "SSO", "Scopes granulaires"],

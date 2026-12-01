@@ -1,0 +1,31 @@
+{
+  "_comment": "Packages whose licence is outside the allow-list of scripts/ci/check-licenses.mjs. Each entry is tied to the exact licence string it was reviewed under: if a release changes the licence, the check fails again. Recorded on 2026-12-01 when the check replaced the dependency-review action; the owner should confirm each decision.",
+  "packages": {
+    "@img/sharp-*": {
+      "license": [
+        "Apache-2.0 AND LGPL-3.0-or-later",
+        "LGPL-3.0-or-later"
+      ],
+      "reason": "Prebuilt sharp and libvips binaries of next/image, one set per platform. LGPL applies to the dynamically linked native library, not to this code; they are not modified."
+    },
+    "elkjs": {
+      "license": [
+        "EPL-2.0",
+        "EPL-2.0 OR GPL-3.0-or-later"
+      ],
+      "reason": "Layout engine used by the diagram renderer (mermaid), unmodified and used as a library. Two versions are installed: 0.11.x is EPL-2.0, 0.12.x is EPL-2.0 OR GPL-3.0-or-later (the EPL alternative is the one relied on)."
+    },
+    "geist": {
+      "license": "SIL OPEN FONT LICENSE",
+      "reason": "The Geist font, served as a font file: the SIL Open Font License allows use and redistribution in a website."
+    },
+    "khroma": {
+      "license": "Unknown",
+      "reason": "Package metadata has no licence field; the licence file shipped in the package is the MIT License (checked 2026-12-01)."
+    },
+    "sentry": {
+      "license": "FSL-1.1-Apache-2.0",
+      "reason": "Sentry CLI, pulled in by @sentry/bundler-plugins to upload source maps at build time. The Functional Source License allows internal use; it only forbids offering a competing product. Not part of the shipped application."
+    }
+  }
+}
