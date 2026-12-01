@@ -20,6 +20,7 @@ export const AVAILABLE_ADMIN_ROUTES = [
   "/admin/analytics",
   "/admin/reviews",
   "/admin/community",
+  "/admin/mcp",
 ] as const;
 
 const available = new Set<string>(AVAILABLE_ADMIN_ROUTES);
