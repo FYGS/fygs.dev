@@ -84,7 +84,11 @@ Une leçon intitulée « Projet final » : énoncé, livrables, critères de ré
 
 Relire, publier, fixer le prix, ajouter vignette et vidéo, réassigner la formation au formateur réel, publier l'examen. audit_course les liste dans « forHumans ».
 
-## 10. Boucle de travail avec les outils
+## 10. Parcours
+
+Un parcours assemble 2 à 30 formations de ce compte dans l'ordre à suivre (create_path, update_path), en brouillon seulement. Avant de l'écrire : dire à l'utilisateur pour qui il est, pourquoi cet ordre, ce qui est facultatif, et faire valider. Chaque formation doit exister et être complète (audit_course) ; la description dit à qui il s'adresse et ce qu'il permet de faire ; 3 à 8 objectifs de compétences visibles. Le parcours n'a pas de vignette et reste à réassigner : create_path renvoie « publishIssues » et « forHumans », à remettre à l'utilisateur.
+
+## 11. Boucle de travail avec les outils
 
 - Toujours dryRun: true avant une écriture longue ou risquée.
 - lint_lesson avant add_lesson ou update_lesson, puis corriger les avertissements.

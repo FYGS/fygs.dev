@@ -40,6 +40,8 @@ export const WRITE_TOOL_NAMES = [
   "set_module_support",
   "set_course_extras",
   "set_course_tags",
+  "create_path",
+  "update_path",
 ] as const;
 
 export interface ToolResult {
@@ -137,11 +139,13 @@ export async function runWrite(run: WriteRun): Promise<ToolResult> {
   if (!outcome.success) return failure(outcome.error);
 
   const courseId = run.target?.course.id ?? (typeof outcome.courseId === "string" ? outcome.courseId : null);
+  // a path (step M6) has no course to revalidate and no outline: its draft is not shown to anyone
+  const targetId = courseId ?? (typeof outcome.pathId === "string" ? outcome.pathId : null);
   await writeAudit({
     actorId: run.principal.user.id,
     action: "mcp.write",
     targetType: run.targetType,
-    targetId: courseId,
+    targetId,
     metadata: { tool: run.tool, via: "mcp", tokenId: run.principal.tokenId },
   });
   const slug = run.target?.course.slug ?? (typeof outcome.slug === "string" ? outcome.slug : null);

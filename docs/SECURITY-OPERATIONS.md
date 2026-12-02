@@ -118,7 +118,7 @@ Design and limits: [specs/mcp-authoring.md](specs/mcp-authoring.md). In short: a
 - Watch `mcp.oauth_consent` (who approved which client and scopes) and `mcp.oauth_revoked` in `AuditLog`; an approval nobody remembers is a reason to remove the access and check the account.
 - Open registration is limited to 10 per hour per address; a registered client can do nothing until the account holder approves. The keys that sign the tokens live in the `jwks` table (rotate by deleting rows only with a developer; every connector then reconnects).
 
-**What is limited.** 120 requests per minute per address (fails closed if Redis is down); 500 writes per account per rolling 24 hours; 50 courses per account; 100 000 characters per lesson; HTML that runs code and API keys that look real are refused in lesson text; published courses are never written to.
+**What is limited.** 120 requests per minute per address (fails closed if Redis is down); 500 writes per account per rolling 24 hours; 50 courses and 20 learning paths per account (paths are drafts: the assistant never publishes one and never writes a published one); 100 000 characters per lesson; HTML that runs code and API keys that look real are refused in lesson text; published courses are never written to.
 
 **What to watch.** The `AuditLog` table: `mcp.token_created` and `mcp.token_revoked` (who, when, which token id), and one `mcp.write` row per change (`metadata.tool`, `metadata.tokenId`, `via: "mcp"`). A burst of `mcp.write` rows, or writes at hours nobody works, is the signal to revoke. The list in `/admin/mcp` shows the last use of each token.
 
