@@ -25,6 +25,3 @@ overrides:
 # Supply chain: a version published less than 3 days ago is not installed (a compromised release is usually pulled within hours).
 # To take a fix for a published advisory at once, list that package and version in minimumReleaseAgeExclude and remove it afterwards.
 minimumReleaseAge: 4320
-minimumReleaseAgeExclude:
-  # fix for GHSA-ghv9-86vm-4v8m (published 2026-11-28); remove this entry once 7.1.x is 3 days old, on 2026-12-02
-  - cross-spawn

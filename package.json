@@ -38,6 +38,8 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
     "@aws-sdk/s3-request-presigner": "^3.1179.0",
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/oauth-provider": "1.7.29",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -86,7 +88,7 @@
     "@types/web": "^0.0.367",
     "@vercel/og": "^1.0.3",
     "@webcontainer/api": "^1.6.4",
-    "better-auth": "^1.7.28",
+    "better-auth": "^1.7.29",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
