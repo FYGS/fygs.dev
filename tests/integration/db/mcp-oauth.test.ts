@@ -241,6 +241,7 @@ describe("the OAuth flow of a connector, from registration to a call of the endp
   it("serves its metadata", async () => {
     const metadata = await auth.handler(new Request(`${BASE}/api/auth/.well-known/oauth-authorization-server`));
     expect([200, 404]).toContain(metadata.status);
+    if (metadata.status === 200) expect(((await metadata.json()) as { grant_types_supported: string[] }).grant_types_supported).toEqual(["authorization_code", "refresh_token"]);
     const keys = await auth.handler(new Request(`${BASE}/api/auth/jwks`));
     expect(keys.status).toBe(200);
     expect(((await keys.json()) as { keys: unknown[] }).keys.length).toBeGreaterThan(0);

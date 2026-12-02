@@ -61,6 +61,8 @@ export function oauthProviderSettings(env: NodeJS.ProcessEnv = process.env) {
     loginPage: "/api/mcp-oauth/login",
     consentPage: "/mcp/consent",
     scopes,
+    // a connector acts for a signed-in account: no client_credentials (a client with no account, no consent)
+    grantTypes: ["authorization_code", "refresh_token"] as ("authorization_code" | "refresh_token")[],
     accessTokenExpiresIn: ACCESS_TOKEN_SECONDS,
     refreshTokenExpiresIn: REFRESH_TOKEN_SECONDS,
     // A refresh token is single use: a reuse window would let a stolen one be replayed
