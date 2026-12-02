@@ -27,6 +27,8 @@ interface SensitivePolicy {
 // address appended by the trusted proxy (see getClientIp). Keys are paths as
 // normalizeAuthPath gives them (lower case, no trailing slash).
 const SENSITIVE: Record<string, SensitivePolicy> = {
+  // dynamic registration of the MCP connectors is open to anyone (docs/specs/mcp-authoring.md, amendment 5): scarce per address
+  "/oauth2/register": { limit: 10, windowSeconds: 3600 },
   "/sign-in/email": {
     limit: 10,
     windowSeconds: 300,

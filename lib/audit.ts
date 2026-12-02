@@ -38,6 +38,8 @@ export type AuditAction =
   | "media.deleted"
   | "mcp.token_created"
   | "mcp.token_revoked"
+  | "mcp.oauth_consent"
+  | "mcp.oauth_revoked"
   | "mcp.write";
 
 export interface AuditEntry {

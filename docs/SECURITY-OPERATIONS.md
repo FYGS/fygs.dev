@@ -19,6 +19,7 @@ stay in [security-ops-2026-10.md](security-ops-2026-10.md).
 | `DISPOSABLE_EMAIL_EXTRA_DOMAINS`, `EMAIL_DOMAIN_ALLOWLIST` | Comma-separated: add disposable-address providers without a deploy, or exempt a domain that was listed by mistake. | |
 | `S3_PUBLIC_URL`, `S3_IMAGES_PUBLIC_URL`, `IMAGE_REMOTE_HOSTS` | Hosts the image optimiser may fetch from. **Read at build time**: they must be build variables (Coolify: "Build variable"), not only runtime ones. Without them uploaded cover images stop displaying after a build. | A build warning `No storage host for the image optimiser` says so. |
 | `STRIPE_ALLOW_PROMOTION_CODES` | `true` (exactly) to allow promotion codes at checkout (default off). A 100 % code grants access for free. | |
+| `MCP_AUTHORING_ENABLED` | `true` (exactly) turns on `POST /api/mcp`, the authoring server for AI assistants (section 7). Anything else: the route answers 404. | Off by default; a typo keeps it off. |
 
 ## 2. Content-Security-Policy and the nonce switch
 
@@ -94,5 +95,37 @@ rate limits.
 3. **Fix** on a branch, with a test that fails before and passes after; deploy.
 4. **Tell**: a personal-data breach has to be notified to the CNIL within 72 hours and to the people concerned when the risk is high.
 5. **Learn**: add the case to the audit tracker and a regression test.
+
+## 7. MCP authoring server (AI assistants writing course drafts)
+
+Design and limits: [specs/mcp-authoring.md](specs/mcp-authoring.md). In short: an assistant (Claude Code, Claude.ai) calls `POST /api/mcp` with a personal access token and writes **drafts** of courses with a dedicated INSTRUCTOR account. No tool publishes, deletes, or touches prices and access (a test freezes the list of tools).
+
+**Switch.** `MCP_AUTHORING_ENABLED=true` turns the route on; unset, it answers 404. Staging first; production only after a review of drafts written on staging.
+
+**The account.** One dedicated INSTRUCTOR account (display name "Assistant IA FYGS", technical address under the site's domain), second factor enrolled (an instructor without one is refused, like everywhere). Never ADMIN: a token of an administrator cannot be created and is refused if the role changes later. Courses it writes are owned by it; reassign them to the real instructor in the admin before publishing.
+
+**Tokens** (`/admin/mcp`, administrators only; `scripts/mcp-token.ts` does the same from a terminal).
+- Create: pick the account, a name that says where the token lives ("Claude Code, portable de X"), a duration (90 days at most), and the scopes: `read` (programme, audit) and/or `draft:write`. The clear token is shown **once**. Only its SHA-256 is stored; nobody, including us, can read it again.
+- Where to keep it: the assistant's own configuration (for Claude Code, `claude mcp add --transport http … --header "Authorization: Bearer …"`, stored in the user's `~/.claude.json`). Never in the repository, in a chat, or in a ticket.
+- **Rotate** (every 90 days, before the expiry shown in the list): create the new token, put it in the assistant's configuration, check that it connects, then revoke the old one. Revocation takes effect at the next request.
+- **Revoke at once** when a laptop is lost, a token was pasted somewhere, or the account looks misused. If in doubt, also set `MCP_AUTHORING_ENABLED` to anything but `true` and redeploy: the route answers 404 to everybody.
+- Expired and revoked tokens stay in the list for the record.
+
+**OAuth connectors** (ChatGPT, Le Chat, Claude.ai). They cannot send a fixed header, so they use the OAuth 2.1 flow of the site (`/api/auth/oauth2/*`, metadata under `/.well-known/`): the assistant registers itself, the INSTRUCTOR account signs in (second factor included) on the ordinary login page, then approves on the screen `/mcp/consent`. Any other account ends on `/mcp/denied` and nothing is issued.
+- Add the connector with the address `https://<host>/api/mcp` and nothing else (no client identifier to type): the assistant discovers the rest.
+- The access token lasts 15 minutes and is refreshed (30 days from the last use). The account is read again at each call: a demoted or banned account loses access at once.
+- **Remove an access** in `/admin/mcp`, section "Accès OAuth": the assistant can no longer refresh; the token already issued dies within 15 minutes. Do it as for a lost token, and also when a connector is no longer used.
+- Watch `mcp.oauth_consent` (who approved which client and scopes) and `mcp.oauth_revoked` in `AuditLog`; an approval nobody remembers is a reason to remove the access and check the account.
+- Open registration is limited to 10 per hour per address; a registered client can do nothing until the account holder approves. The keys that sign the tokens live in the `jwks` table (rotate by deleting rows only with a developer; every connector then reconnects).
+
+**What is limited.** 120 requests per minute per address (fails closed if Redis is down); 500 writes per account per rolling 24 hours; 50 courses and 20 learning paths per account (paths are drafts: the assistant never publishes one and never writes a published one); 100 000 characters per lesson; HTML that runs code and API keys that look real are refused in lesson text; published courses are never written to.
+
+**What to watch.** The `AuditLog` table: `mcp.token_created` and `mcp.token_revoked` (who, when, which token id), and one `mcp.write` row per change (`metadata.tool`, `metadata.tokenId`, `via: "mcp"`). A burst of `mcp.write` rows, or writes at hours nobody works, is the signal to revoke. The list in `/admin/mcp` shows the last use of each token.
+
+**Before turning it on in production.**
+- [ ] The account exists, has the INSTRUCTOR role and its second factor (`/admin/users`).
+- [ ] A token with the smallest scope that does the job (`read` first), 90 days or less.
+- [ ] A draft written on staging has been read in the builder, and its lessons checked against sources.
+- [ ] Nobody expects the assistant to publish: a human reads, reassigns, sets the price and publishes.
 
 Report a vulnerability: see [SECURITY.md](../SECURITY.md).

@@ -24,7 +24,8 @@ export interface AdminNavEntry {
     | "payments"
     | "subscriptions"
     | "reviews"
-    | "community";
+    | "community"
+    | "mcp";
   roles: readonly AdminRole[];
   /** Key of a counter shown next to the entry (things waiting for the user). */
   counter?: "questions";
@@ -54,6 +55,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavEntry[] = [
   { title: "Abonnements", href: "/admin/subscriptions", description: "Formules Premium", icon: "subscriptions", roles: ADMIN },
   { title: "Avis", href: "/admin/reviews", description: "Modération des avis", icon: "reviews", roles: ADMIN },
   { title: "Communauté", href: "/admin/community", description: "Forum et discussions", icon: "community", roles: ADMIN },
+  { title: "Jetons MCP", href: "/admin/mcp", description: "Accès des assistants IA aux brouillons", icon: "mcp", roles: ADMIN },
 ];
 
 const isAdminRole = (role: string): role is AdminRole => role === "ADMIN" || role === "INSTRUCTOR";
