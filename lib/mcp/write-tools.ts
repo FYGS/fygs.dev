@@ -29,6 +29,7 @@ import {
   writeAnnotations,
 } from "./write-core";
 import { registerAssessmentTools } from "./assessment-tools";
+import { registerPathTools } from "./path-tools";
 import type { McpPrincipal } from "./token";
 
 export { DAILY_WRITE_CAP, LESSON_CONTENT_MAX, MAX_COURSES, WRITE_TOOL_NAMES } from "./write-core";
@@ -359,4 +360,5 @@ export function registerWriteTools(server: McpServer, principal: McpPrincipal): 
   );
 
   registerAssessmentTools(server, principal);
+  registerPathTools(server, principal);
 }
