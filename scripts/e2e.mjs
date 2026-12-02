@@ -150,6 +150,8 @@ try {
     ADMIN_API_KEY: randomBytes(36).toString("base64url"),
     // browsers of the harness do not solve the proof of work (lib/anti-automation): the server does not ask for it
     HUMAN_PROOF_MODE: "off",
+    // the MCP authoring endpoint is off unless asked (docs/specs/mcp-authoring.md); tests/e2e/mcp.spec.ts uses it
+    MCP_AUTHORING_ENABLED: "true",
     BETTER_AUTH_URL: baseURL,
     NEXT_PUBLIC_SITE_URL: `http://localhost:${BUILD_PORT}`,
     EMAIL_TRANSPORT: "capture",
