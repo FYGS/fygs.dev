@@ -82,5 +82,59 @@ export async function revokeMcpTokenAsAdmin(actorId: string, id: string): Promis
   return done;
 }
 
+export interface OauthGrantRow {
+  id: string;
+  clientId: string;
+  clientName: string;
+  account: string;
+  scopes: string[];
+  grantedAt: Date;
+  /** Latest refresh token still usable, if any: the grant lives as long as it does. */
+  refreshExpiresAt: Date | null;
+}
+
+/** The accesses given to assistants through the OAuth flow, most recent first. Tokens themselves are never read. */
+export async function listOauthGrants(now: Date = new Date()): Promise<OauthGrantRow[]> {
+  const consents = await db.oauthConsent.findMany({
+    orderBy: { updatedAt: "desc" },
+    take: 200,
+    select: { id: true, clientId: true, userId: true, scopes: true, updatedAt: true, client: { select: { name: true } }, user: { select: { email: true } } },
+  });
+  const rows: OauthGrantRow[] = [];
+  for (const consent of consents) {
+    const refresh = await db.oauthRefreshToken.findFirst({
+      where: { clientId: consent.clientId, userId: consent.userId ?? undefined, revoked: null, expiresAt: { gt: now } },
+      orderBy: { expiresAt: "desc" },
+      select: { expiresAt: true },
+    });
+    rows.push({
+      id: consent.id,
+      clientId: consent.clientId,
+      clientName: consent.client.name ?? "(sans nom)",
+      account: consent.user?.email ?? "?",
+      scopes: consent.scopes,
+      grantedAt: consent.updatedAt,
+      refreshExpiresAt: refresh?.expiresAt ?? null,
+    });
+  }
+  return rows;
+}
+
+/**
+ * Ends an access: the consent is deleted and every refresh token of this client for this account is revoked, so the
+ * assistant cannot renew. An access token already issued lives 15 minutes at most.
+ */
+export async function revokeOauthGrant(actorId: string, consentId: string, now: Date = new Date()): Promise<boolean> {
+  const consent = await db.oauthConsent.findUnique({ where: { id: consentId }, select: { id: true, clientId: true, userId: true } });
+  if (!consent) return false;
+  await db.$transaction([
+    db.oauthRefreshToken.updateMany({ where: { clientId: consent.clientId, userId: consent.userId ?? undefined, revoked: null }, data: { revoked: now } }),
+    db.oauthAccessToken.updateMany({ where: { clientId: consent.clientId, userId: consent.userId ?? undefined, revoked: null }, data: { revoked: now } }),
+    db.oauthConsent.delete({ where: { id: consent.id } }),
+  ]);
+  await writeAudit({ actorId, action: "mcp.oauth_revoked", targetType: "OauthClient", targetId: consent.clientId, metadata: { userId: consent.userId, via: "admin" } });
+  return true;
+}
+
 /** True when the endpoint answers at all (it is a 404 otherwise). */
 export const mcpEnabled = (): boolean => process.env.MCP_AUTHORING_ENABLED === "true";

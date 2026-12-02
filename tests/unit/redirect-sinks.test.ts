@@ -56,6 +56,8 @@ const SERVER_BUILT = new Map<string, RegExp>([
   ["app/_components/payment/course-offer-panel.tsx", /^data\.url\b/],
   ["app/_components/payment/subscription-plans.tsx", /^data\.url\b/],
   ["components/billing/billing-actions.tsx", /^data\.url\b/],
+  // the redirect URI of an OAuth client, matched by the authorization server against what the client registered
+  ["app/[locale]/(main)/mcp/consent/page.tsx", /^body\.url\b/],
 ]);
 
 describe("browser location sinks", () => {

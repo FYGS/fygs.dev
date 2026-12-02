@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { createTokenAction, revokeTokenAction, type CreateTokenState, type RevokeTokenState } from "../_actions/mcp-actions";
+import { createTokenAction, revokeGrantAction, revokeTokenAction, type CreateTokenState, type RevokeTokenState } from "../_actions/mcp-actions";
 
 const FIELD = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 
@@ -71,6 +71,23 @@ export function RevokeTokenButton({ id, name }: { id: string; name: string }) {
       <input type="hidden" name="id" value={id} />
       <Button type="submit" variant="outline" size="sm" disabled={pending} aria-label={`Révoquer le jeton ${name}`}>
         {pending ? "Révocation…" : "Révoquer"}
+      </Button>
+      {state && (
+        <span role={state.ok ? "status" : "alert"} className={`text-xs ${state.ok ? "text-green-500" : "text-red-400"}`}>
+          {state.message}
+        </span>
+      )}
+    </form>
+  );
+}
+
+export function RevokeGrantButton({ id, name }: { id: string; name: string }) {
+  const [state, action, pending] = useActionState<RevokeTokenState, FormData>(revokeGrantAction, null);
+  return (
+    <form action={action} className="flex flex-col items-start gap-1">
+      <input type="hidden" name="id" value={id} />
+      <Button type="submit" variant="outline" size="sm" disabled={pending} aria-label={`Retirer l'accès de ${name}`}>
+        {pending ? "Retrait…" : "Retirer l'accès"}
       </Button>
       {state && (
         <span role={state.ok ? "status" : "alert"} className={`text-xs ${state.ok ? "text-green-500" : "text-red-400"}`}>

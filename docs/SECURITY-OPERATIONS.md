@@ -111,6 +111,13 @@ Design and limits: [specs/mcp-authoring.md](specs/mcp-authoring.md). In short: a
 - **Revoke at once** when a laptop is lost, a token was pasted somewhere, or the account looks misused. If in doubt, also set `MCP_AUTHORING_ENABLED` to anything but `true` and redeploy: the route answers 404 to everybody.
 - Expired and revoked tokens stay in the list for the record.
 
+**OAuth connectors** (ChatGPT, Le Chat, Claude.ai). They cannot send a fixed header, so they use the OAuth 2.1 flow of the site (`/api/auth/oauth2/*`, metadata under `/.well-known/`): the assistant registers itself, the INSTRUCTOR account signs in (second factor included) on the ordinary login page, then approves on the screen `/mcp/consent`. Any other account ends on `/mcp/denied` and nothing is issued.
+- Add the connector with the address `https://<host>/api/mcp` and nothing else (no client identifier to type): the assistant discovers the rest.
+- The access token lasts 15 minutes and is refreshed (30 days from the last use). The account is read again at each call: a demoted or banned account loses access at once.
+- **Remove an access** in `/admin/mcp`, section "Accès OAuth": the assistant can no longer refresh; the token already issued dies within 15 minutes. Do it as for a lost token, and also when a connector is no longer used.
+- Watch `mcp.oauth_consent` (who approved which client and scopes) and `mcp.oauth_revoked` in `AuditLog`; an approval nobody remembers is a reason to remove the access and check the account.
+- Open registration is limited to 10 per hour per address; a registered client can do nothing until the account holder approves. The keys that sign the tokens live in the `jwks` table (rotate by deleting rows only with a developer; every connector then reconnects).
+
 **What is limited.** 120 requests per minute per address (fails closed if Redis is down); 500 writes per account per rolling 24 hours; 50 courses per account; 100 000 characters per lesson; HTML that runs code and API keys that look real are refused in lesson text; published courses are never written to.
 
 **What to watch.** The `AuditLog` table: `mcp.token_created` and `mcp.token_revoked` (who, when, which token id), and one `mcp.write` row per change (`metadata.tool`, `metadata.tokenId`, `via: "mcp"`). A burst of `mcp.write` rows, or writes at hours nobody works, is the signal to revoke. The list in `/admin/mcp` shows the last use of each token.
