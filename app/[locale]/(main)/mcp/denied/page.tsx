@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { DeniedActions } from "./denied-actions";
 
 export const metadata: Metadata = { title: "Accès refusé | FYGS", robots: { index: false } };
 
@@ -13,6 +15,9 @@ export default function McpDeniedPage() {
           L&apos;écriture de brouillons par un assistant IA est réservée au compte INSTRUCTOR dédié, avec la double authentification activée.
           Connectez-vous avec ce compte depuis l&apos;assistant, ou demandez à un administrateur.
         </p>
+        <Suspense fallback={null}>
+          <DeniedActions />
+        </Suspense>
         <Link href="/" className="text-sm font-medium underline">
           Retour à l&apos;accueil
         </Link>
