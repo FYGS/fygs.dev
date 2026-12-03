@@ -8,6 +8,7 @@
 ## [Unreleased] - 2026-10
 
 ### Added
+- Back-office: an administrator can reset the second factor of another non-administrator account (lost phone and backup codes) from its user page. Sessions are closed, the audit trail records it (`user.two_factor_disabled`, `via: admin-reset`) and the person is told by e-mail; they enrol a new factor at their next sign-in.
 - MCP OAuth refusal page (`/mcp/denied`): when the browser opened by the assistant is signed in with the wrong account, a button signs out and resumes the request with the right one, and another copies the authorization link to open it in the browser or profile of one's choice.
 - MCP authoring guide: new section "Cohérence de l'ensemble" (prerequisites against the versions cited, fictitious example data, cross-references, repeated sentences, quoted messages) and the same checks in the `review_course` prompt, after the defects a review of the test course found.
 - End-to-end test of the MCP authoring path (`tests/e2e/mcp.spec.ts`): token created in the admin, draft written through `/api/mcp`, found in the builder, token revoked and refused at the next call; the e2e server runs with `MCP_AUTHORING_ENABLED=true`.

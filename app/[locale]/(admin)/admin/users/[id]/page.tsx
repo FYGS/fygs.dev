@@ -38,6 +38,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
       emailVerified: true,
       role: true,
       isBanned: true,
+      twoFactorEnabled: true,
       createdAt: true,
       lastActiveAt: true,
       subscriptions: { select: { status: true, cancelAtPeriodEnd: true, currentPeriodEnd: true } },
@@ -125,7 +126,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <UserAdminControls userId={user.id} role={user.role} isBanned={user.isBanned} isSelf={user.id === session.user.id} />
+            <UserAdminControls userId={user.id} role={user.role} isBanned={user.isBanned} twoFactorEnabled={Boolean(user.twoFactorEnabled)} isSelf={user.id === session.user.id} />
           </CardContent>
         </Card>
       </div>

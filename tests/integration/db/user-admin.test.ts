@@ -2,13 +2,16 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { Role, SubscriptionStatus } from "@/lib/generated/prisma/client";
 import { __resetRateLimitMemory } from "@/lib/rate-limit";
-import { changeUserRole, setUserBan } from "@/lib/services/user-admin";
+import { changeUserRole, resetUserTwoFactor, setUserBan } from "@/lib/services/user-admin";
 import { listUsers } from "@/lib/services/admin-listings";
 import { resetDatabase } from "../../support/test-db";
 import { createSubscription, createUser } from "../../support/factories";
 
 const h = vi.hoisted(() => ({ session: null as { user: { id: string; role: string } } | null }));
 vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: vi.fn(async () => h.session) } } }));
+vi.mock("@/lib/email-service", () => ({
+  emailService: { sendEmail: vi.fn(async () => true), twoFactorChanged: () => ({ subject: "s", html: "h" }) },
+}));
 vi.mock("@/lib/redis", () => ({
   default: { eval: vi.fn(async () => { throw new Error("redis down"); }) },
 }));
@@ -176,5 +179,43 @@ describe("listUsers", () => {
     expect((await listUsers({ q: "%" })).total).toBe(0); // a wildcard is text, not "everything"
     expect((await listUsers({ role: "NOPE" })).total).toBe(2); // unknown filter values are ignored
     expect((await listUsers({ plan: "premium" })).rows[0]).toMatchObject({ premium: true, isBanned: false, enrollments: 0, spent: 0 });
+  });
+});
+
+
+describe("resetUserTwoFactor", () => {
+  const withSecondFactor = async (role: Role = Role.INSTRUCTOR) => {
+    const user = await createUser({ role, twoFactorEnabled: true });
+    await db.twoFactor.create({ data: { userId: user.id, secret: "s", backupCodes: "b" } });
+    await db.session.create({ data: { id: `s-${user.id}`, token: `t-${user.id}`, userId: user.id, expiresAt: new Date(Date.now() + 1e6) } });
+    return user;
+  };
+
+  it("removes the second factor and the sessions of another account, and records it", async () => {
+    const actor = await admin();
+    const target = await withSecondFactor();
+
+    expect(await resetUserTwoFactor(actor.id, target.id)).toEqual({ ok: true });
+
+    expect((await db.user.findUniqueOrThrow({ where: { id: target.id } })).twoFactorEnabled).toBe(false);
+    expect(await db.twoFactor.count({ where: { userId: target.id } })).toBe(0);
+    expect(await db.session.count({ where: { userId: target.id } })).toBe(0);
+    const audit = await db.auditLog.findMany({ where: { targetId: target.id } });
+    expect(audit).toHaveLength(1);
+    expect(audit[0]).toMatchObject({ actorId: actor.id, action: "user.two_factor_disabled" });
+    expect(audit[0].metadata).toEqual({ via: "admin-reset" });
+  });
+
+  it("refuses one's own account, an administrator, an unknown account and an account without a second factor", async () => {
+    const actor = await admin();
+    const otherAdmin = await withSecondFactor(Role.ADMIN);
+    const plain = await createUser();
+
+    expect(await resetUserTwoFactor(actor.id, actor.id)).toEqual({ ok: false, code: "SELF" });
+    expect(await resetUserTwoFactor(actor.id, otherAdmin.id)).toEqual({ ok: false, code: "ADMIN_TARGET" });
+    expect(await resetUserTwoFactor(actor.id, "nobody")).toEqual({ ok: false, code: "NOT_FOUND" });
+    expect(await resetUserTwoFactor(actor.id, plain.id)).toEqual({ ok: false, code: "NO_SECOND_FACTOR" });
+    expect((await db.user.findUniqueOrThrow({ where: { id: otherAdmin.id } })).twoFactorEnabled).toBe(true);
+    expect(await db.auditLog.count()).toBe(0);
   });
 });
