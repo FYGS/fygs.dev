@@ -177,7 +177,7 @@ describe("audit_course rules", () => {
 });
 
 describe("the guides stay true to the tools", () => {
-  const known = new Set<string>(["audit_course", "get_curriculum", "get_readiness", "lint_lesson", "list_courses", "list_tags", "review_course", "create_course_from_brief", ...WRITE_TOOL_NAMES]);
+  const known = new Set<string>(["audit_course", "get_curriculum", "get_final_exam", "get_lesson", "get_module_quiz", "get_module_support", "get_readiness", "lint_lesson", "list_courses", "list_tags", "review_course", "create_course_from_brief", ...WRITE_TOOL_NAMES]);
   const texts = [AUTHORING_GUIDE, LAB_FORMAT, CREATE_COURSE_PROMPT("un brief"), REVIEW_COURSE_PROMPT("c1")];
 
   it("only names tools that exist", () => {

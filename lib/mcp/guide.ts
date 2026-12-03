@@ -92,6 +92,7 @@ Un parcours assemble 2 à 30 formations de ce compte dans l'ordre à suivre (cre
 
 - Toujours dryRun: true avant une écriture longue ou risquée.
 - lint_lesson avant add_lesson ou update_lesson, puis corriger les avertissements.
+- Pour relire ou corriger une leçon déjà écrite : get_lesson (le texte tel qu'enregistré), puis replace_in_lesson (remplacements exacts, chacun une seule fois) plutôt que de renvoyer toute la leçon. get_module_quiz, get_module_support et get_final_exam lisent les évaluations et les supports.
 - Après chaque module : audit_course. Un « complete: true » dit que rien ne manque sur le papier, pas que c'est bon.
 - Ne jamais écrire un texte dont la source n'a pas été lue dans la session : demander à l'utilisateur de fournir ou valider la source.
 `;
@@ -161,7 +162,7 @@ Interdits : formules creuses, chiffres ou versions sans source, promesse d'emplo
 
 export const REVIEW_COURSE_PROMPT = (courseId: string): string => `Relis la formation ${courseId} comme un relecteur technique exigeant, sans rien modifier tant que l'utilisateur n'a pas validé tes constats.
 
-1. get_curriculum et audit_course : liste ce qui manque.
+1. get_curriculum et audit_course : liste ce qui manque. Lis ensuite chaque leçon avec get_lesson, les quiz avec get_module_quiz, les supports avec get_module_support et l'examen avec get_final_exam : une relecture sans le texte n'en est pas une.
 2. Pour chaque leçon : les affirmations techniques ont-elles une source datée ? Les versions et les commandes existent-elles vraiment ? Le code s'exécute-t-il ? Y a-t-il une phrase qui resterait vraie dans n'importe quelle formation ? Un cas d'échec réel ? Une position argumentée là où des approches s'opposent ?
 3. Entre les leçons : doublons, ordre de difficulté, notions utilisées avant d'être introduites.
 4. Les quiz : une question a-t-elle une bonne réponse discutable ? Une explication est-elle fausse ou creuse ?
