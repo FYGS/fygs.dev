@@ -21,6 +21,15 @@ export function publicBaseUrl(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 /** The protected resource (RFC 8707): the address of the MCP endpoint, the audience of every access token. */
+/** The OAuth side of the MCP connectors is part of the same switch: off, none of its routes answers (404). */
+export const mcpOauthEnabled = (env: NodeJS.ProcessEnv = process.env): boolean => env.MCP_AUTHORING_ENABLED === "true";
+
+/** Paths under /api/auth that belong to the OAuth provider (as normalizeAuthPath gives them). */
+const OAUTH_PROVIDER_PATH = /^\/(oauth2\/|jwks$)/;
+export const oauthRouteDisabled = (authPath: string, env: NodeJS.ProcessEnv = process.env): boolean => !mcpOauthEnabled(env) && OAUTH_PROVIDER_PATH.test(authPath);
+
+export const MCP_OAUTH_OFF = (): Response => Response.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "no-store" } });
+
 export const mcpResourceUrl = (env: NodeJS.ProcessEnv = process.env): string => `${publicBaseUrl(env)}/api/mcp`;
 
 /** The authorization server issuer (RFC 8414): Better Auth's base path. */

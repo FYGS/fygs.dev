@@ -5,10 +5,14 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { normalizeAuthPath, rateLimitEmailKey } from "@/lib/auth-policy";
 import { verifyHumanProof, type HumanProofAction } from "@/lib/anti-automation";
 import { isDisposableEmail } from "@/lib/anti-automation/disposable-domains";
+import { MCP_OAUTH_OFF, oauthRouteDisabled } from "@/lib/mcp/oauth";
 
 const handler = toNextJsHandler(auth);
 
-export const GET = handler.GET;
+export async function GET(req: NextRequest) {
+  if (oauthRouteDisabled(normalizeAuthPath(new URL(req.url).pathname))) return MCP_OAUTH_OFF();
+  return handler.GET(req);
+}
 
 interface SensitivePolicy {
   /** Per client IP. */
@@ -90,6 +94,7 @@ function emailOf(body: { email?: unknown } | null): string | null {
 
 export async function POST(req: NextRequest) {
   const path = normalizeAuthPath(new URL(req.url).pathname);
+  if (oauthRouteDisabled(path)) return MCP_OAUTH_OFF();
   const policy = SENSITIVE[path];
 
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {

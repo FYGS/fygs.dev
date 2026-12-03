@@ -15,7 +15,9 @@ Document d'exploitation : ce qui a changé, ce qu'il faut configurer, comment d�
 - Activation / désactivation : journal d'audit (`user.two_factor_enabled` / `user.two_factor_disabled`) et e-mail d'information.
 
 ### Perte du second facteur (secours)
-Un administrateur ayant perdu son appareil et ses codes de secours :
+Instructeur ou étudiant : un administrateur ouvre la fiche du compte (`/admin/users/<id>`) et utilise « Réinitialiser la double authentification » (sessions fermées, e-mail à la personne, audit `user.two_factor_disabled` avec `via: admin-reset`). Refusé pour soi-même et pour un administrateur.
+
+Pour un administrateur ayant perdu son appareil et ses codes de secours :
 ```
 ADMIN_BOOTSTRAP_EMAIL=adresse@exemple.fr ADMIN_BOOTSTRAP_RESET_2FA=1 npm run admin:bootstrap
 ```

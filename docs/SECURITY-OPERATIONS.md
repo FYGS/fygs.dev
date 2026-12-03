@@ -100,7 +100,7 @@ rate limits.
 
 Design and limits: [specs/mcp-authoring.md](specs/mcp-authoring.md). In short: an assistant (Claude Code, Claude.ai) calls `POST /api/mcp` with a personal access token and writes **drafts** of courses with a dedicated INSTRUCTOR account. No tool publishes, deletes, or touches prices and access (a test freezes the list of tools).
 
-**Switch.** `MCP_AUTHORING_ENABLED=true` turns the route on; unset, it answers 404. Staging first; production only after a review of drafts written on staging.
+**Switch.** `MCP_AUTHORING_ENABLED=true` turns the route on; unset, it answers 404. The OAuth side of the connectors follows the same switch: off, `/api/auth/oauth2/*` (including open client registration), `/api/auth/jwks` and the `/.well-known/oauth-*` metadata all answer 404. Staging first; production only after a review of drafts written on staging.
 
 **The account.** One dedicated INSTRUCTOR account (display name "Assistant IA FYGS", technical address under the site's domain), second factor enrolled (an instructor without one is refused, like everywhere). Never ADMIN: a token of an administrator cannot be created and is refused if the role changes later. Courses it writes are owned by it; reassign them to the real instructor in the admin before publishing.
 
