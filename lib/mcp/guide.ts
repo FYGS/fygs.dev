@@ -88,7 +88,17 @@ Relire, publier, fixer le prix, ajouter vignette et vidéo, réassigner la forma
 
 Un parcours assemble 2 à 30 formations de ce compte dans l'ordre à suivre (create_path, update_path), en brouillon seulement. Avant de l'écrire : dire à l'utilisateur pour qui il est, pourquoi cet ordre, ce qui est facultatif, et faire valider. Chaque formation doit exister et être complète (audit_course) ; la description dit à qui il s'adresse et ce qu'il permet de faire ; 3 à 8 objectifs de compétences visibles. Le parcours n'a pas de vignette et reste à réassigner : create_path renvoie « publishIssues » et « forHumans », à remettre à l'utilisateur.
 
-## 11. Boucle de travail avec les outils
+## 11. Cohérence de l'ensemble
+
+Chaque leçon peut être juste et l'ensemble faux. Avant de rendre la main, relis la formation entière avec cette liste :
+- Prérequis et versions : le prérequis annoncé (version d'un outil, d'un langage) n'est jamais inférieur à ce qu'une commande, une option ou un exemple plus loin exige. Relève chaque version citée dans la formation et compare-la au prérequis.
+- Données d'exemple : adresses, noms et identifiants d'exemple sont fictifs, sur un domaine réservé (example.org, example.com), et ne reprennent ni le nom de l'auteur, ni celui d'une personne réelle ou d'un apprenant.
+- Renvois : « la leçon précédente », « le module 4 », « voir plus haut » désignent la bonne leçon, vérifiée après chaque ajout ou déplacement. En cas de doute, nomme la leçon plutôt que de la numéroter.
+- Répétitions : une phrase, une explication ou un exemple n'apparaît pas deux fois dans la même leçon (un ajout après coup en laisse souvent un doublon). Relis la leçon en entier après chaque update_lesson.
+- Messages et comportements cités : un message d'erreur, une sortie ou un comportement d'outil entre guillemets est celui de la version testée, sinon il est marqué « à vérifier ».
+- Même vocabulaire d'une leçon à l'autre pour la même notion, et aucune notion utilisée avant d'être introduite.
+
+## 12. Boucle de travail avec les outils
 
 - Toujours dryRun: true avant une écriture longue ou risquée.
 - lint_lesson avant add_lesson ou update_lesson, puis corriger les avertissements.
@@ -163,7 +173,7 @@ export const REVIEW_COURSE_PROMPT = (courseId: string): string => `Relis la form
 
 1. get_curriculum et audit_course : liste ce qui manque.
 2. Pour chaque leçon : les affirmations techniques ont-elles une source datée ? Les versions et les commandes existent-elles vraiment ? Le code s'exécute-t-il ? Y a-t-il une phrase qui resterait vraie dans n'importe quelle formation ? Un cas d'échec réel ? Une position argumentée là où des approches s'opposent ?
-3. Entre les leçons : doublons, ordre de difficulté, notions utilisées avant d'être introduites.
+3. Entre les leçons : doublons, ordre de difficulté, notions utilisées avant d'être introduites ; prérequis inférieurs aux versions exigées plus loin ; renvois (« leçon précédente », numéros de module) qui pointent la bonne cible ; adresses ou noms d'exemple réels ou repris de l'auteur ; phrases répétées dans une même leçon.
 4. Les quiz : une question a-t-elle une bonne réponse discutable ? Une explication est-elle fausse ou creuse ?
 5. Rends un rapport classé par gravité (faux, creux, manquant, à améliorer), avec pour chaque constat la leçon, la citation fautive et le correctif proposé. Ne corrige qu'après accord.
 
