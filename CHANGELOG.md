@@ -8,6 +8,7 @@
 ## [Unreleased] - 2026-10
 
 ### Added
+- Back-office: an administrator can reset the second factor of another non-administrator account (lost phone and backup codes) from its user page. Sessions are closed, the audit trail records it (`user.two_factor_disabled`, `via: admin-reset`) and the person is told by e-mail; they enrol a new factor at their next sign-in.
 - MCP OAuth refusal page (`/mcp/denied`): when the browser opened by the assistant is signed in with the wrong account, a button signs out and resumes the request with the right one, and another copies the authorization link to open it in the browser or profile of one's choice.
 - MCP authoring guide: new section "Cohérence de l'ensemble" (prerequisites against the versions cited, fictitious example data, cross-references, repeated sentences, quoted messages) and the same checks in the `review_course` prompt, after the defects a review of the test course found.
 - End-to-end test of the MCP authoring path (`tests/e2e/mcp.spec.ts`): token created in the admin, draft written through `/api/mcp`, found in the builder, token revoked and refused at the next call; the e2e server runs with `MCP_AUTHORING_ENABLED=true`.
@@ -20,6 +21,7 @@
 
 
 ### Fixed
+- MCP OAuth routes now follow the `MCP_AUTHORING_ENABLED` switch: with it off, dynamic client registration, authorization, token, consent, the signing keys (`/api/auth/jwks`) and the `/.well-known/oauth-*` metadata answer 404, as the endpoint already did.
 - Intermittent React error #418 on community pages: relative dates ("5 minutes ago") were computed at server render and again at hydration, and differed when a minute boundary fell in between; they now go through a shared `TimeAgo` component that tolerates the difference.
 
 ### Deployment
