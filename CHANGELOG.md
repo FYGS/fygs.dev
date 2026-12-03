@@ -17,6 +17,9 @@
 - MCP authoring server (`POST /api/mcp`, off unless `MCP_AUTHORING_ENABLED=true`), step M1 of docs/specs/mcp-authoring.md: personal access tokens (`McpToken`, SHA-256 only, 90 days at most, bound to a dedicated INSTRUCTOR with a second factor; an administrator is refused), uniform 401, rate limit, and four read-only tools (`list_courses`, `get_curriculum`, `get_readiness`, `lint_lesson`). It cannot write, publish or delete yet. Tokens are managed with `scripts/mcp-token.ts` until the admin screen (M4).
 
 
+### Fixed
+- Intermittent React error #418 on community pages: relative dates ("5 minutes ago") were computed at server render and again at hydration, and differed when a minute boundary fell in between; they now go through a shared `TimeAgo` component that tolerates the difference.
+
 ### Deployment
 - Production image: multi-stage `Dockerfile` (Next.js `output: "standalone"`, Node 22, non-root, `tini`, health check on `/api/health`), `.dockerignore`, and `docker-entrypoint.sh` that applies the pending migrations (`RUN_MIGRATIONS=1`, direct connection through `MIGRATE_DATABASE_URL`) before the server starts. Procedure for Coolify in `docs/COOLIFY.md`.
 - MinIO removed: images use the same S3-compatible client as the paid media (`lib/image-storage.ts`, `S3_*` variables, `S3_IMAGES_*` optional). `MINIO_*` variables are gone; `S3_IMAGES_PUBLIC_POLICY=1` replaces `MINIO_PUBLIC_IMAGES=1`.
