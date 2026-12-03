@@ -26,6 +26,7 @@ import {
   MessageCircle,
   MessageCircleQuestion,
   Route,
+  Bot,
 } from "lucide-react";
 import { navigationFor, type AdminNavEntry } from "@/lib/admin-navigation";
 
@@ -49,6 +50,7 @@ const ICONS: Record<AdminNavEntry["icon"], React.ComponentType<{ className?: str
   subscriptions: Zap,
   reviews: MessageSquare,
   community: MessageCircle,
+  mcp: Bot,
 };
 
 export function AdminSidebar({ userRole, counters = {} }: AdminSidebarProps) {

@@ -17,7 +17,7 @@ jobs:
   analyze:
     name: Analyze Code
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       actions: read
       contents: read
@@ -30,20 +30,64 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # CodeQL uploads its results to code scanning, which needs GitHub Advanced Security on a private repository.
+      # This repository is private and owned by a personal account, so every run used to fail at the upload ("Code
+      # scanning is not enabled"), whatever the code. The probe makes the choice explicit: where code scanning exists
+      # (a public repository, or one with Advanced Security) CodeQL runs as before; where it does not, Semgrep runs
+      # instead and fails the job on any ERROR finding, so the check keeps blocking real problems.
+      - name: Is code scanning available here?
+        id: scanning
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          output="$(gh api "repos/${GITHUB_REPOSITORY}/code-scanning/default-setup" 2>&1)"
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          elif echo "$output" | grep -qi "not enabled"; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Code scanning is not available::Running Semgrep instead of CodeQL (private repository without GitHub Advanced Security)."
+          else
+            # Any other answer (network, permissions) is not a reason to skip a security check silently
+            echo "::error::Could not tell whether code scanning is available: $output"
+            exit 1
+          fi
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        if: steps.scanning.outputs.available == 'true'
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           config-file: ./.github/codeql/codeql-config.yml
 
       - name: Autobuild
-        uses: github/codeql-action/autobuild@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        if: steps.scanning.outputs.available == 'true'
+        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        if: steps.scanning.outputs.available == 'true'
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           # Results always go to code scanning (alerts, history, branch-protection checks): an analysis whose findings
           # are discarded protects nothing
           category: "/language:${{matrix.language}}"
+
+      - name: Setup Python
+        if: steps.scanning.outputs.available == 'false'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      # Same rule packs and the same folders as the CodeQL configuration; tests and generated code are not scanned
+      - name: Semgrep (ERROR findings fail the job)
+        if: steps.scanning.outputs.available == 'false'
+        run: |
+          pip install --quiet "semgrep==1.187.0"
+          semgrep scan --metrics=off --error --severity ERROR \
+            --config p/javascript --config p/typescript --config p/react --config p/nextjs \
+            --config p/owasp-top-ten --config p/secrets \
+            app lib components hooks stores types proxy.ts next.config.mjs

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { formatDistanceToNow } from "date-fns";
+import { TimeAgo } from "@/components/ui/time-ago";
 import { ArrowUp, ArrowDown, MessageCircle, MoreHorizontal, Edit2, Trash2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
@@ -198,7 +198,7 @@ export function ReplyCard({
 
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">
-                {formatDistanceToNow(new Date(reply.createdAt), { addSuffix: true })}
+                <TimeAgo date={reply.createdAt} />
                 {reply.updatedAt !== reply.createdAt && " (edited)"}
               </span>
               

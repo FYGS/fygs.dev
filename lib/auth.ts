@@ -3,11 +3,15 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/password-policy";
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
-import { customSession, twoFactor } from "better-auth/plugins";
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
+import { oauthProvider } from "@better-auth/oauth-provider";
+import { customSession, jwt, twoFactor } from "better-auth/plugins";
 import { db } from "./db";
 import { emailService } from "./email-service";
 import { Role } from "@/lib/generated/prisma/browser";
 import { writeAudit } from "./audit";
+import { oauthProviderSettings } from "./mcp/oauth";
 import {
   effectiveRole,
   isStaffRole,
@@ -222,6 +226,22 @@ export function createAuth(database: AuthDatabase) {
           if (session) await auditTwoFactor(session.user.id, false);
           return;
         }
+        // An assistant was given access (docs/specs/mcp-authoring.md, amendment 5): who, to which client, with which scopes
+        if (ctx.path === "/oauth2/consent") {
+          const body = ctx.body as { accept?: boolean; scope?: string; oauth_query?: string } | undefined;
+          const session = await getSessionFromCtx(ctx);
+          if (body?.accept === true && session) {
+            const clientId = new URLSearchParams(body.oauth_query ?? "").get("client_id");
+            await writeAudit({
+              actorId: session.user.id,
+              action: "mcp.oauth_consent",
+              targetType: "OauthClient",
+              targetId: clientId,
+              metadata: { scope: (body.scope ?? "").slice(0, 200) },
+            });
+          }
+          return;
+        }
         if (ctx.path === "/two-factor/verify-totp") {
           // With a session, confirming a code is the end of the set-up; without one it is a sign-in challenge
           const session = await getSessionFromCtx(ctx);
@@ -247,6 +267,7 @@ export function createAuth(database: AuthDatabase) {
 
   return betterAuth({
     ...withSecondFactor,
+    disabledPaths: ["/token"],
     plugins: [
       ...withSecondFactor.plugins,
       // Every part of the application reads the role from the session: a staff account that has not enrolled a second
@@ -255,6 +276,11 @@ export function createAuth(database: AuthDatabase) {
         const { role, pendingStaffRole } = effectiveRole(user as { role?: string | null; twoFactorEnabled?: boolean | null });
         return { session, user: { ...user, role, pendingStaffRole } };
       }, withSecondFactor),
+      // OAuth 2.1 for the MCP connectors (docs/specs/mcp-authoring.md, amendment 5). The browser session JWT of the jwt
+      // plugin is switched off (and its /token path): it would share the signing key of the access tokens.
+      jwt({ disableSettingJwtHeader: true }),
+      oauthProvider(oauthProviderSettings()),
+      cimd({ fetchClientMetadataResource }),
       // must stay last
       nextCookies(),
     ],
