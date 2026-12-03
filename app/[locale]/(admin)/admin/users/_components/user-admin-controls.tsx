@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { changeRoleAction, setBanAction, type UserActionState } from "../_actions/user-actions";
+import { changeRoleAction, resetTwoFactorAction, setBanAction, type UserActionState } from "../_actions/user-actions";
 
 const ROLES = [
   { value: "STUDENT", label: "Étudiant" },
@@ -25,14 +25,17 @@ export function UserAdminControls({
   role,
   isBanned,
   isSelf,
+  twoFactorEnabled,
 }: {
   userId: string;
   role: string;
   isBanned: boolean;
   isSelf: boolean;
+  twoFactorEnabled: boolean;
 }) {
   const [roleState, roleAction, rolePending] = useActionState(changeRoleAction, null);
   const [banState, banAction, banPending] = useActionState(setBanAction, null);
+  const [twoFactorState, twoFactorAction, twoFactorPending] = useActionState(resetTwoFactorAction, null);
 
   if (isSelf) {
     return <p className="text-sm text-muted-foreground">C&apos;est votre compte : son rôle ne peut pas être modifié ici.</p>;
@@ -79,6 +82,26 @@ export function UserAdminControls({
         </Button>
         <Feedback state={banState} />
       </form>
+      {twoFactorEnabled && role !== "ADMIN" && (
+        <form
+          action={twoFactorAction}
+          className="space-y-2"
+          onSubmit={(event) => {
+            if (!window.confirm("Supprimer la double authentification de ce compte et fermer ses sessions ?")) event.preventDefault();
+          }}
+        >
+          <input type="hidden" name="userId" value={userId} />
+          <p className="text-sm font-medium">Double authentification</p>
+          <p className="text-sm text-muted-foreground">
+            À utiliser si la personne a perdu son application et ses codes de secours. Ses sessions sont fermées, elle est prévenue par
+            e-mail, et elle en configurera une nouvelle à sa prochaine connexion.
+          </p>
+          <Button type="submit" variant="destructive" disabled={twoFactorPending}>
+            {twoFactorPending ? "Réinitialisation…" : "Réinitialiser la double authentification"}
+          </Button>
+          <Feedback state={twoFactorState} />
+        </form>
+      )}
     </div>
   );
 }

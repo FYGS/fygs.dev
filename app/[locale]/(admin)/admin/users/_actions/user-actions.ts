@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { USER_ADMIN_MESSAGES, changeUserRole, setUserBan } from "@/lib/services/user-admin";
+import { USER_ADMIN_MESSAGES, changeUserRole, resetUserTwoFactor, setUserBan } from "@/lib/services/user-admin";
 
 export type UserActionState = { ok: boolean; message: string } | null;
 
@@ -42,4 +42,16 @@ export async function setBanAction(_previous: UserActionState, formData: FormDat
 
   refresh(userId);
   return { ok: true, message: banned ? "Compte suspendu de la communauté." : "Suspension levée." };
+}
+
+export async function resetTwoFactorAction(_previous: UserActionState, formData: FormData): Promise<UserActionState> {
+  const actor = await adminId();
+  if (!actor) return { ok: false, message: "Réservé aux administrateurs." };
+
+  const userId = String(formData.get("userId") ?? "");
+  const result = await resetUserTwoFactor(actor, userId);
+  if (!result.ok) return { ok: false, message: USER_ADMIN_MESSAGES[result.code] };
+
+  refresh(userId);
+  return { ok: true, message: "Double authentification réinitialisée : la personne doit en configurer une nouvelle à sa prochaine connexion." };
 }
