@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatDistanceToNow } from "date-fns";
+import { TimeAgo } from "@/components/ui/time-ago";
 import {
   MessageCircle,
   ArrowUp,
@@ -131,7 +131,7 @@ export function DiscussionCard({
               </Link>
               <span>•</span>
               <span>
-                {formatDistanceToNow(new Date(discussion.createdAt))} ago
+                <TimeAgo date={discussion.createdAt} addSuffix={false} suffix=" ago" />
               </span>
               {discussion.updatedAt !== discussion.createdAt && (
                 <>

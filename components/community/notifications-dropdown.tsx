@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Bell, BellDot, Check, X, MessageSquare, ThumbsUp, Award, Users, Star, Megaphone } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { TimeAgo } from "@/components/ui/time-ago";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -221,7 +221,7 @@ export function NotificationsDropdown({
                 {notification.message}
               </p>
               <p className="text-xs text-muted-foreground mt-2">
-                {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                <TimeAgo date={notification.createdAt} />
               </p>
             </div>
             
