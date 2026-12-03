@@ -15,7 +15,7 @@ import {
   deleteReply,
 } from "@/app/actions/community-actions";
 import { toast } from "sonner";
-import { formatDistanceToNow } from "date-fns";
+import { TimeAgo } from "@/components/ui/time-ago";
 
 interface AdminDiscussion {
   id: string;
@@ -141,7 +141,7 @@ export function ContentModeration({ discussions, replies, onContentAction }: Con
             </Avatar>
             <span className="font-medium">{item.author.name}</span>
             <span className="text-sm text-muted-foreground">
-              {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+              <TimeAgo date={item.createdAt} />
             </span>
             {item.isFlagged && <Badge variant="destructive">Flagged</Badge>}
             {item.isModerated && <Badge variant="secondary">Moderated</Badge>}

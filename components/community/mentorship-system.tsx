@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { createMentorRequest, respondToMentorRequest } from "@/app/actions/community-actions";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { formatDistanceToNow } from "date-fns";
+import { TimeAgo } from "@/components/ui/time-ago";
 
 interface MentorProfile {
   id: string;
@@ -341,7 +341,7 @@ export function MentorshipRequests({ requests, userRole }: MentorshipRequestsPro
                       }
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                      {formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })}
+                      <TimeAgo date={request.createdAt} />
                     </p>
                   </div>
                 </div>
