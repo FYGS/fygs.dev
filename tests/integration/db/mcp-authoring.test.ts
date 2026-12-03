@@ -115,7 +115,7 @@ describe("POST /api/mcp", () => {
     const response = await POST(rpc(token, listTools));
     expect(response.status).toBe(200);
     const payload = (await response.json()) as { result: { tools: { name: string; annotations?: { readOnlyHint?: boolean } }[] } };
-    expect(payload.result.tools.map((t) => t.name).sort()).toEqual(["audit_course", "get_curriculum", "get_readiness", "lint_lesson", "list_courses", "list_tags"]);
+    expect(payload.result.tools.map((t) => t.name).sort()).toEqual(["audit_course", "get_curriculum", "get_final_exam", "get_lesson", "get_module_quiz", "get_module_support", "get_readiness", "lint_lesson", "list_courses", "list_tags"]);
     expect(payload.result.tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
   });
 

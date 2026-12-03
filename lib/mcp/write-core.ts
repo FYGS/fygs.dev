@@ -30,6 +30,7 @@ export const WRITE_TOOL_NAMES = [
   "reorder_modules",
   "add_lesson",
   "update_lesson",
+  "replace_in_lesson",
   "reorder_lessons",
   "move_lesson",
   "add_resource",

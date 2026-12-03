@@ -29,6 +29,7 @@ import {
   writeAnnotations,
 } from "./write-core";
 import { registerAssessmentTools } from "./assessment-tools";
+import { registerContentWriteTools } from "./content-tools";
 import { registerPathTools } from "./path-tools";
 import type { McpPrincipal } from "./token";
 
@@ -361,4 +362,5 @@ export function registerWriteTools(server: McpServer, principal: McpPrincipal): 
 
   registerAssessmentTools(server, principal);
   registerPathTools(server, principal);
+  registerContentWriteTools(server, principal);
 }
