@@ -7,6 +7,7 @@ import { loadReadiness } from "@/lib/curriculum/courses";
 import { auditCourse } from "./audit";
 import { AUTHORING_GUIDE, AUTHORING_GUIDE_URI, CREATE_COURSE_PROMPT, LAB_FORMAT, LAB_FORMAT_URI, REVIEW_COURSE_PROMPT } from "./guide";
 import { lintLesson } from "./lint";
+import { registerContentReadTools } from "./content-tools";
 import { registerWriteTools } from "./write-tools";
 import type { McpPrincipal, McpScope } from "./token";
 
@@ -204,6 +205,7 @@ export function createAuthoringServer(principal: McpPrincipal): McpServer {
     ({ courseId }) => ({ messages: [{ role: "user", content: { type: "text", text: REVIEW_COURSE_PROMPT(courseId) } }] }),
   );
 
+  registerContentReadTools(server, principal);
   if (principal.scopes.includes("draft:write")) registerWriteTools(server, principal);
 
   return server;

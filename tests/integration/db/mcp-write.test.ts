@@ -21,7 +21,7 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-const READ_TOOLS = ["audit_course", "get_curriculum", "get_readiness", "lint_lesson", "list_courses", "list_tags"];
+const READ_TOOLS = ["audit_course", "get_curriculum", "get_final_exam", "get_lesson", "get_module_quiz", "get_module_support", "get_readiness", "lint_lesson", "list_courses", "list_tags"];
 const newInstructor = () => createUser({ role: "INSTRUCTOR", twoFactorEnabled: true });
 
 async function connect(userId: string, scopes: McpPrincipal["scopes"] = ["read", "draft:write"]) {
