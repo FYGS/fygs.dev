@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { normalizeFaq, type FaqEntry } from "@/lib/curriculum/content";
 import { FILLER_PHRASES, lintLesson } from "./lint";
+import { findTypography } from "./typography";
 
 /**
  * Completeness and depth audit of a course (docs/specs/mcp-authoring.md, section 8.3).
@@ -127,6 +128,10 @@ function auditCourseFields(input: AuditInput): AuditFinding[] {
   }
   const text = [course.description, ...course.objectives, ...course.faq.flatMap((e) => [e.q, e.a]), ...publicFields.map(([, v]) => v ?? "")].join("\n");
   for (const phrase of fillerIn(text)) out.push(req("filler", `Formule creuse dans la fiche de la formation : « ${phrase} ».`));
+  const typography = findTypography(`${course.title}\n${text}`);
+  if (typography.total > 0) {
+    out.push(req("typography", `Caractères typographiques à éviter dans la fiche de la formation : ${typography.found.map((f) => `${f.count} ${f.mark}`).join(", ")}. Les remplacer par - ' " et ...`));
+  }
 
   const previews = modules.flatMap((m) => m.lessons).filter((l) => l.isPreview).length;
   if (!course.previewEnabled) out.push(req("preview", "L'aperçu gratuit est désactivé (previewEnabled) : décidez-le explicitement avec set_course_extras."));

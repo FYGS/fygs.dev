@@ -106,7 +106,7 @@ describe("audit_course rules", () => {
     expect(report.required, JSON.stringify(report, null, 1)).toBe(0);
     expect(report.complete).toBe(true);
     expect(report.forHumans.join(" ")).toMatch(/Relire/);
-    expect(report.forHumans.join(" ")).toMatch(/vignette/);
+    expect(report.forHumans.join(" ")).toMatch(/couverture/);
     expect(report.forHumans.join(" ")).toMatch(/examen/i);
     expect(report.note).toMatch(/pas la qualité/);
   });
@@ -177,7 +177,7 @@ describe("audit_course rules", () => {
 });
 
 describe("the guides stay true to the tools", () => {
-  const known = new Set<string>(["audit_course", "get_curriculum", "get_final_exam", "get_lesson", "get_module_quiz", "get_module_support", "get_readiness", "lint_lesson", "list_courses", "list_tags", "review_course", "create_course_from_brief", ...WRITE_TOOL_NAMES]);
+  const known = new Set<string>(["audit_course", "get_course_info", "get_curriculum", "get_final_exam", "get_lesson", "get_module_quiz", "get_module_support", "get_readiness", "lint_lesson", "list_courses", "list_tags", "review_course", "create_course_from_brief", ...WRITE_TOOL_NAMES]);
   const texts = [AUTHORING_GUIDE, LAB_FORMAT, CREATE_COURSE_PROMPT("un brief"), REVIEW_COURSE_PROMPT("c1")];
 
   it("only names tools that exist", () => {

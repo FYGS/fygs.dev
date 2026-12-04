@@ -106,6 +106,33 @@ export function registerContentReadTools(server: McpServer, principal: McpPrinci
       return exam ? json(exam) : failure("Cette formation n'a pas d'examen.");
     },
   );
+
+  server.registerTool(
+    "get_course_info",
+    {
+      title: "Lire la fiche d'une formation",
+      description:
+        "Titre, description, catégorie, niveau, objectifs, FAQ, textes de la page de vente, étiquettes, couverture et état de publication d'une formation du compte. À lire avant de réécrire la fiche avec update_course_info et set_course_extras : un humain a pu la modifier depuis le builder.",
+      inputSchema: { courseId: id },
+      annotations: READ_ONLY,
+    },
+    async ({ courseId }) => {
+      const denied = denyRead(principal);
+      if (denied) return denied;
+      if (!(await readableCourseId(principal, { courseId }))) return failure(NOT_FOUND);
+      const course = await db.course.findUnique({
+        where: { id: courseId },
+        select: {
+          id: true, slug: true, title: true, description: true, category: true, level: true, objectives: true, faq: true,
+          publicPrerequisites: true, publicStructure: true, publicResources: true, publicEvaluation: true,
+          previewEnabled: true, thumbnail: true, published: true, tags: { select: { tag: { select: { id: true, name: true } } } },
+        },
+      });
+      if (!course) return failure(NOT_FOUND);
+      const { tags, ...rest } = course;
+      return json({ ...rest, tags: tags.map((t) => t.tag) });
+    },
+  );
 }
 
 const edit = z.object({
