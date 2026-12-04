@@ -8,6 +8,7 @@
 ## [Unreleased] - 2026-10
 
 ### Added
+- Two-factor set-up: the page now shows a QR code to scan (the secret key stays below it for manual entry), and the confirmation step says where the 6-digit code comes from.
 - Back-office: an administrator can reset the second factor of another non-administrator account (lost phone and backup codes) from its user page. Sessions are closed, the audit trail records it (`user.two_factor_disabled`, `via: admin-reset`) and the person is told by e-mail; they enrol a new factor at their next sign-in.
 - MCP OAuth refusal page (`/mcp/denied`): when the browser opened by the assistant is signed in with the wrong account, a button signs out and resumes the request with the right one, and another copies the authorization link to open it in the browser or profile of one's choice.
 - MCP authoring guide: new section "Cohérence de l'ensemble" (prerequisites against the versions cited, fictitious example data, cross-references, repeated sentences, quoted messages) and the same checks in the `review_course` prompt, after the defects a review of the test course found.
