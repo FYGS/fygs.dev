@@ -32,28 +32,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # CodeQL uploads its results to code scanning, which needs GitHub Advanced Security on a private repository.
-      # This repository is private and owned by a personal account, so every run used to fail at the upload ("Code
-      # scanning is not enabled"), whatever the code. The probe makes the choice explicit: where code scanning exists
-      # (a public repository, or one with Advanced Security) CodeQL runs as before; where it does not, Semgrep runs
-      # instead and fails the job on any ERROR finding, so the check keeps blocking real problems.
+      # CodeQL uploads its results to code scanning, which is free on a public repository and needs GitHub Advanced
+      # Security on a private one. Public: CodeQL runs. Private without it: Semgrep runs instead and fails the job on
+      # any ERROR finding, so the check keeps blocking real problems. The repository's visibility is read with the
+      # job's own token (the code-scanning "default setup" endpoint needs an administration permission this token
+      # does not have, which made the previous probe fail on every run).
       - name: Is code scanning available here?
         id: scanning
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set +e
-          output="$(gh api "repos/${GITHUB_REPOSITORY}/code-scanning/default-setup" 2>&1)"
-          status=$?
-          set -e
-          if [ "$status" -eq 0 ]; then
+          private="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .private)"
+          if [ "$private" = "false" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
-          elif echo "$output" | grep -qi "not enabled"; then
+          elif [ "$private" = "true" ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "::notice title=Code scanning is not available::Running Semgrep instead of CodeQL (private repository without GitHub Advanced Security)."
           else
-            # Any other answer (network, permissions) is not a reason to skip a security check silently
-            echo "::error::Could not tell whether code scanning is available: $output"
+            echo "::error::Could not read the repository visibility: $private"
             exit 1
           fi
 
