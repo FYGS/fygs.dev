@@ -30,6 +30,7 @@ Public : France et Afrique francophone, adultes en reconversion ou en montée en
 - Une introduction qui répète le titre, une conclusion qui répète le corps, une liste à puces sans phrase qui la porte, un adjectif sans preuve (« performant », « simple », « puissant »).
 - Un chiffre, une version, une citation, une API ou une commande dont on n'a pas lu la source. Une lacune signalée vaut mieux qu'un détail faux.
 - Une promesse d'emploi, de salaire ou de gain chiffré.
+- Les caractères typographiques du texte généré : tirets longs (cadratin, demi-cadratin), guillemets et apostrophes courbes, points de suspension en un seul caractère, flèches, puces typographiques, espaces insécables. Écris avec le clavier normal : - ' " et ... Le serveur les remplace à l'écriture (jamais dans le code) et audit_course les signale. Les guillemets français « » restent permis.
 
 ## 2. Ce qu'on produit
 
@@ -53,9 +54,9 @@ Public : France et Afrique francophone, adultes en reconversion ou en montée en
 - Objectifs : de ${MIN_OBJECTIVES} à ${MAX_OBJECTIVES}, mesurables, à l'infinitif de ce que l'apprenant saura faire (« Évaluer un RAG avec un jeu de 50 questions », pas « Comprendre le RAG »).
 - Description : ce que la formation traite, pour qui, ce qu'elle ne couvre pas. Elle se termine par « Dernière vérification : AAAA-MM-JJ » et porte « À relire » tant qu'un humain n'a pas relu.
 - FAQ : au moins ${MIN_FAQ} questions réelles (prérequis matériels, coût des outils, durée réelle, ce que l'apprenant saura faire à la fin), avec des réponses chiffrées ou vérifiables.
-- Champs publics : prérequis, structure, ressources, évaluation. Chacun dit quelque chose de précis sur CETTE formation.
+- Champs publics : prérequis, structure, ressources, évaluation. Chacun dit quelque chose de précis sur CETTE formation. Ils sont rendus en Markdown : une phrase d'introduction, puis une liste à puces ou numérotée (un élément par ligne, par exemple un module par ligne pour la structure), des paragraphes séparés par une ligne vide. Jamais un seul bloc de texte. La description suit la même règle : 2 à 4 paragraphes courts séparés par une ligne vide.
 - Aperçu gratuit : 1 ou 2 leçons qui donnent envie, pas l'introduction administrative.
-- Étiquettes : choisies dans list_tags, jamais inventées.
+- Étiquettes : choisies dans list_tags ; create_tag seulement si aucune ne convient.
 
 ## 5. Un module
 

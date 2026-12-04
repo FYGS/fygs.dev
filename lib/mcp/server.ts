@@ -9,6 +9,7 @@ import { AUTHORING_GUIDE, AUTHORING_GUIDE_URI, CREATE_COURSE_PROMPT, LAB_FORMAT,
 import { lintLesson } from "./lint";
 import { registerContentReadTools } from "./content-tools";
 import { registerWriteTools } from "./write-tools";
+import { withPlainText } from "./plain-text";
 import type { McpPrincipal, McpScope } from "./token";
 
 /**
@@ -206,7 +207,7 @@ export function createAuthoringServer(principal: McpPrincipal): McpServer {
   );
 
   registerContentReadTools(server, principal);
-  if (principal.scopes.includes("draft:write")) registerWriteTools(server, principal);
+  if (principal.scopes.includes("draft:write")) registerWriteTools(withPlainText(server), principal);
 
   return server;
 }
