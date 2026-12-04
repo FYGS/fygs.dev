@@ -7,7 +7,7 @@ Installed in `/opt/fygs-backup/` (root only, mode 700). Cron: `/etc/cron.d/fygs-
 | 03:00 | Coolify | local `pg_dump` of `fygs_v2`, 2 copies kept on the server (no upload) |
 | 03:30 | `backup-db.sh` | `pg_dump -Fc` of `fygs_v2`, encrypted client-side, `crypt:db/`, 30 days |
 | 03:40 | `backup-s3.sh` | buckets `fygs-videos` and `fygs-images` mirrored to `crypt:s3-data/current/`, replaced files in `archive/<date>/` for 30 days |
-| 06:00 | `check-backups.sh` | mails `contact@fygs.dev` if a job has not succeeded in 26 h, or Coolify's local dump is stale |
+| 06:00 | `check-backups.sh` | mails `support@fygs.dev` if a job has not succeeded in 26 h, or Coolify's local dump is stale |
 
 A failing job mails the last lines of its output (Resend, from `noreply@fygs.dev`).
 
