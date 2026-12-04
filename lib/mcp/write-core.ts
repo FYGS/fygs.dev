@@ -41,6 +41,8 @@ export const WRITE_TOOL_NAMES = [
   "set_module_support",
   "set_course_extras",
   "set_course_tags",
+  "create_tag",
+  "set_course_cover",
   "create_path",
   "update_path",
 ] as const;

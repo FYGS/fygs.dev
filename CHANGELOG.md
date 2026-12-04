@@ -8,6 +8,7 @@
 ## [Unreleased] - 2026-10
 
 ### Added
+- MCP authoring: `create_tag` (adds a tag to the shared vocabulary: plain short name, no duplicate whatever the case, ceiling of 80) and `set_course_cover` (cover of a draft course, 1280 x 720: drawn by the server from the title, category and level, or taken from an image the assistant sends, which is decoded, cropped and re-encoded as WebP). Both go through the same cap, audit and draft-only rule as the other write tools; the authoring guide and the final audit mention them.
 - Two-factor set-up: the page now shows a QR code to scan (the secret key stays below it for manual entry), and the confirmation step says where the 6-digit code comes from.
 - Back-office: an administrator can reset the second factor of another non-administrator account (lost phone and backup codes) from its user page. Sessions are closed, the audit trail records it (`user.two_factor_disabled`, `via: admin-reset`) and the person is told by e-mail; they enrol a new factor at their next sign-in.
 - MCP OAuth refusal page (`/mcp/denied`): when the browser opened by the assistant is signed in with the wrong account, a button signs out and resumes the request with the right one, and another copies the authorization link to open it in the browser or profile of one's choice.

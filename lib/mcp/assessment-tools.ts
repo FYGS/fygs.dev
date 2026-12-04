@@ -207,7 +207,7 @@ export function registerAssessmentTools(server: McpServer, principal: McpPrincip
     "set_course_tags",
     {
       title: "Choisir les étiquettes d'une formation",
-      description: "Remplace les étiquettes de la formation par celles données (identifiants de list_tags, 8 au plus). Aucune étiquette n'est créée : elles sont partagées par tout le site.",
+      description: "Remplace les étiquettes de la formation par celles données (identifiants de list_tags, 8 au plus). Elle n'en crée aucune : create_tag ajoute d'abord celle qui manque. Les étiquettes sont partagées par tout le site.",
       inputSchema: { courseId: id, tagIds: z.array(id).max(8), dryRun },
       annotations: writeAnnotations,
     },

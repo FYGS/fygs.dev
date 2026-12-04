@@ -82,7 +82,7 @@ Une leçon intitulée « Projet final » : énoncé, livrables, critères de ré
 
 ## 9. Ce que le MCP ne fait pas, et qu'un humain fait
 
-Relire, publier, fixer le prix, ajouter vignette et vidéo, réassigner la formation au formateur réel, publier l'examen. audit_course les liste dans « forHumans ».
+Relire, publier, fixer le prix, ajouter la vidéo, réassigner la formation au formateur réel, publier l'examen. audit_course les liste dans « forHumans ».
 
 ## 10. Parcours
 
@@ -166,7 +166,7 @@ Porte 2, sources : liste, module par module, les sources primaires que tu as ré
 Porte 3, plan : modules, leçons (un objectif mesurable chacune), labs, quiz, projet final, examen. N'écris RIEN avant que l'utilisateur ait validé ce plan.
 Porte 4, écriture : create_course puis set_course_extras, puis un module à la fois (add_module, add_lesson, add_resource, set_lesson_flags, set_module_support, set_module_quiz). Utilise lint_lesson avant chaque leçon, corrige les avertissements. Après chaque module, appelle audit_course, corrige, et présente le résultat avant de passer au suivant.
 Porte 5, code : exécute chaque code avant de l'écrire si tu as un environnement pour cela, note les versions. Sinon marque le bloc « non exécuté ».
-Porte 6, clôture : set_final_exam si la formation est certifiante, étiquettes avec list_tags puis set_course_tags, description avec « À relire » et « Dernière vérification : AAAA-MM-JJ », audit_course final, puis la liste « forHumans » à remettre à l'utilisateur.
+Porte 6, clôture : set_final_exam si la formation est certifiante, couverture avec set_course_cover (sans image, le serveur la dessine à partir du titre ; avec imageBase64, l'image est recadrée en 1280 x 720), étiquettes avec list_tags puis set_course_tags (create_tag ajoute celle qui manque, après avoir vérifié qu'aucune étiquette existante ne convient), description avec « À relire » et « Dernière vérification : AAAA-MM-JJ », audit_course final, puis la liste « forHumans » à remettre à l'utilisateur.
 
 Interdits : formules creuses, chiffres ou versions sans source, promesse d'emploi ou de salaire, contenu générique. Tu n'as aucun outil pour publier, supprimer ou fixer un prix : ne propose pas de contourner cela.`;
 
