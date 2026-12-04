@@ -215,7 +215,8 @@ function humanTodo(input: AuditInput): string[] {
     "Réassigner la formation au formateur réel avant publication (le nom affiché est celui du formateur).",
     "Publier les leçons, puis la formation, dans le builder (le MCP ne publie rien).",
   ];
-  if (!input.course.thumbnail) todo.push("Ajouter une couverture (set_course_cover) ou une vignette dans le builder.");
+  if (!input.course.thumbnail) todo.push("Ajouter une couverture (set_course_cover avec une vraie image, ou dans le builder).");
+  else if (input.course.thumbnail.includes("/draft-cover_")) todo.push("Remplacer la couverture provisoire dessinée par le serveur par une vraie image (dans le builder).");
   todo.push("Fixer l'offre et le prix.");
   if (input.exam && !input.exam.published) todo.push("Publier l'examen final (il reste non publié).");
   if (/à relire/i.test(input.course.description)) todo.push("Retirer la mention « À relire » de la description une fois la relecture faite.");

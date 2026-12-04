@@ -26,7 +26,7 @@ export function CourseFaq({ items }: CourseFaqProps) {
         {items.map((item, index) => (
           <AccordionItem key={index} value={`faq-${index}`}>
             <AccordionTrigger className="text-left">{item.q}</AccordionTrigger>
-            <AccordionContent className="text-muted-foreground">
+            <AccordionContent className="whitespace-pre-line text-muted-foreground">
               {item.a}
             </AccordionContent>
           </AccordionItem>

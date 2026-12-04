@@ -8,6 +8,7 @@
 ## [Unreleased] - 2026-10
 
 ### Added
+- MCP covers: the cover drawn by the server is now only a stopgap. It is stored as `draft-cover_…`, the authoring guide asks the assistant for a real image (`imageBase64`), and the final audit tells a human to replace a `draft-cover_` cover before publication.
 - MCP authoring: `create_tag` (adds a tag to the shared vocabulary: plain short name, no duplicate whatever the case, ceiling of 80) and `set_course_cover` (cover of a draft course, 1280 x 720: drawn by the server from the title, category and level, or taken from an image the assistant sends, which is decoded, cropped and re-encoded as WebP). Both go through the same cap, audit and draft-only rule as the other write tools; the authoring guide and the final audit mention them.
 - Two-factor set-up: the page now shows a QR code to scan (the secret key stays below it for manual entry), and the confirmation step says where the 6-digit code comes from.
 - Back-office: an administrator can reset the second factor of another non-administrator account (lost phone and backup codes) from its user page. Sessions are closed, the audit trail records it (`user.two_factor_disabled`, `via: admin-reset`) and the person is told by e-mail; they enrol a new factor at their next sign-in.
@@ -23,6 +24,7 @@
 
 
 ### Fixed
+- Sales page: the description, the blocks of the information section (organisation, prerequisites, resources, evaluation) and the answers of the FAQ now keep the line breaks and blank lines their author typed (paragraphs and single line breaks), with a little more space around paragraphs and lists.
 - MCP OAuth routes now follow the `MCP_AUTHORING_ENABLED` switch: with it off, dynamic client registration, authorization, token, consent, the signing keys (`/api/auth/jwks`) and the `/.well-known/oauth-*` metadata answer 404, as the endpoint already did.
 - Intermittent React error #418 on community pages: relative dates ("5 minutes ago") were computed at server render and again at hydration, and differed when a minute boundary fell in between; they now go through a shared `TimeAgo` component that tolerates the difference.
 
