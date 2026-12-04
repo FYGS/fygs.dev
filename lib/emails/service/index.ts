@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { authEmailTemplates } from "./auth-templates";
 import { CommunityEmailSenders } from "./community-senders";
 import { contactEmailTemplates } from "./contact-templates";
@@ -93,9 +94,7 @@ class EmailService extends CommunityEmailSenders {
     const [adminSent, userSent] = await Promise.all([
       this.sendEmail({
         to:
-          process.env.CONTACT_EMAIL ||
-          process.env.EMAIL_SERVER_USER ||
-          "contact@fygs.dev",
+          process.env.CONTACT_EMAIL || CONTACT_ADDRESSES.contact,
         subject: adminTemplate.subject,
         html: adminTemplate.html,
       }),

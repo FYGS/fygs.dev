@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { SITE_URL } from "@/app/_lib/constants";
 
 import { createBaseTemplate, type CourseTemplateProps, type EmailTemplateProps, type PasswordChangeTemplateProps, type SubscriptionTemplateProps } from "./base";
@@ -38,7 +39,7 @@ export class AccountEmailTemplates {
           </ul>
         </div>
 
-        <p>Des questions ? N'hésitez pas à nous contacter à <a href="mailto:support@fygs.dev">support@fygs.dev</a></p>
+        <p>Des questions ? N'hésitez pas à nous contacter à <a href="mailto:${CONTACT_ADDRESSES.support}">${CONTACT_ADDRESSES.support}</a></p>
       </div>
       <div class="footer">
         <p>FYGS Learning Platform</p>
@@ -93,7 +94,7 @@ export class AccountEmailTemplates {
             : ""
         }
         
-        <p>Besoin d'aide ? Notre équipe est là pour vous accompagner à <a href="mailto:support@fygs.dev">support@fygs.dev</a></p>
+        <p>Besoin d'aide ? Notre équipe est là pour vous accompagner à <a href="mailto:${CONTACT_ADDRESSES.support}">${CONTACT_ADDRESSES.support}</a></p>
       </div>
       <div class="footer">
         <p>FYGS Learning Platform</p>
@@ -194,7 +195,7 @@ export class AccountEmailTemplates {
 
         <p>Ces modifications prendront effet lors de votre prochaine période de facturation.</p>
         
-        <p>Questions sur votre abonnement ? Contactez-nous à <a href="mailto:support@fygs.dev">support@fygs.dev</a></p>
+        <p>Questions sur votre abonnement ? Contactez-nous à <a href="mailto:${CONTACT_ADDRESSES.support}">${CONTACT_ADDRESSES.support}</a></p>
       </div>
       <div class="footer">
         <p>FYGS Learning Platform</p>
@@ -236,7 +237,7 @@ export class AccountEmailTemplates {
         <ol>
           <li>Connectez-vous immédiatement à votre compte</li>
           <li>Changez votre mot de passe</li>
-          <li>Contactez notre support à <a href="mailto:security@fygs.dev">security@fygs.dev</a></li>
+          <li>Contactez notre support à <a href="mailto:${CONTACT_ADDRESSES.security}">${CONTACT_ADDRESSES.security}</a></li>
         </ol>
 
         <a href="${escapeHtml(siteUrl)}/profile" class="cta-button">Gérer mon profil</a>
@@ -245,7 +246,7 @@ export class AccountEmailTemplates {
       </div>
       <div class="footer">
         <p>FYGS Learning Platform - Équipe Sécurité</p>
-        <p><a href="${escapeHtml(siteUrl)}/profile">Mon profil</a> | <a href="mailto:security@fygs.dev">Sécurité</a></p>
+        <p><a href="${escapeHtml(siteUrl)}/profile">Mon profil</a> | <a href="mailto:${CONTACT_ADDRESSES.security}">Sécurité</a></p>
       </div>
     `;
 
@@ -280,11 +281,11 @@ export class AccountEmailTemplates {
           <li>Mettez à jour vos informations si nécessaire</li>
         </ol>
 
-        <p>Notre équipe est là pour vous aider : <a href="mailto:billing@fygs.dev">billing@fygs.dev</a></p>
+        <p>Notre équipe est là pour vous aider : <a href="mailto:${CONTACT_ADDRESSES.billing}">${CONTACT_ADDRESSES.billing}</a></p>
       </div>
       <div class="footer">
         <p>FYGS Learning Platform - Service Facturation</p>
-        <p><a href="${escapeHtml(siteUrl)}/dashboard/billing">Facturation</a> | <a href="mailto:billing@fygs.dev">Support Paiement</a></p>
+        <p><a href="${escapeHtml(siteUrl)}/dashboard/billing">Facturation</a> | <a href="mailto:${CONTACT_ADDRESSES.billing}">Support Paiement</a></p>
       </div>
     `;
 

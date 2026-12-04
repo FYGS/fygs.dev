@@ -41,8 +41,8 @@ describe("emailService (pinned behaviour)", () => {
     const again = await import("@/lib/email-service");
     expect(mod.emailService).toBe(again.emailService);
     expect(createTransport).not.toHaveBeenCalled();
-    await mod.emailService.sendEmail({ to: "a@b.c", subject: "s", html: "<b>x</b>" });
-    await mod.emailService.sendEmail({ to: "a@b.c", subject: "s", html: "<b>x</b>", text: "t" });
+    await mod.emailService.sendEmail({ to: "a@b.c", replyTo: "support@fygs.dev", subject: "s", html: "<b>x</b>" });
+    await mod.emailService.sendEmail({ to: "a@b.c", replyTo: "support@fygs.dev", subject: "s", html: "<b>x</b>", text: "t" });
     expect(createTransport).toHaveBeenCalledTimes(1);
     expect(createTransport).toHaveBeenCalledWith({
       host: "smtp.test",
@@ -54,8 +54,8 @@ describe("emailService (pinned behaviour)", () => {
       auth: { user: "user", pass: "pw" },
     });
     expect(sendMail.mock.calls).toEqual([
-      [{ from: "FYGS <noreply@fygs.test>", to: "a@b.c", subject: "s", html: "<b>x</b>", text: "x" }],
-      [{ from: "FYGS <noreply@fygs.test>", to: "a@b.c", subject: "s", html: "<b>x</b>", text: "t" }],
+      [{ from: "FYGS <noreply@fygs.test>", to: "a@b.c", replyTo: "support@fygs.dev", subject: "s", html: "<b>x</b>", text: "x" }],
+      [{ from: "FYGS <noreply@fygs.test>", to: "a@b.c", replyTo: "support@fygs.dev", subject: "s", html: "<b>x</b>", text: "t" }],
     ]);
   });
 

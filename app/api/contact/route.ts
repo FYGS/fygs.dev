@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { emailService, ContactFormData } from "@/lib/email-service";
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
     } else {
       const adminTemplate = emailService.contactFormAdminEmail(contactData);
       adminSent = await emailService.sendEmail({
-        to: process.env.CONTACT_EMAIL || process.env.EMAIL_SERVER_USER || "contact@fygs.dev",
+        to: process.env.CONTACT_EMAIL || CONTACT_ADDRESSES.contact,
         subject: adminTemplate.subject,
         html: adminTemplate.html,
       });

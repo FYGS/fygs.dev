@@ -1,4 +1,5 @@
 "use client";
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { ContactForm } from "@/components/contact/contact-form";
 import { ContactCard } from "./ContactCard";
 import { Section } from "./Section";
@@ -92,7 +93,7 @@ export const ContactSection = () => {
                   <div>
                     <h4 className="font-medium">{content.directEmail.value}</h4>
                     <p className="text-sm text-muted-foreground">
-                      fygs.dev@gmail.com
+                      {CONTACT_ADDRESSES.contact}
                     </p>
                   </div>
                 </div>

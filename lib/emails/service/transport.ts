@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { createTransport, type Transporter } from "nodemailer";
 
 import { singleLine } from "@/lib/html-escape";
@@ -72,6 +73,8 @@ export class EmailTransport {
       await transporter.sendMail({
         from: `${singleLine(process.env.EMAIL_FROM_NAME, 80)} <${singleLine(process.env.EMAIL_FROM, 254)}>`,
         to,
+        // The sender (noreply) never reads anything: a reply goes to a mailbox that exists
+        replyTo: CONTACT_ADDRESSES.support,
         // A subject is a header: one line, whatever a template put in it
         subject: singleLine(subject, 200),
         html,

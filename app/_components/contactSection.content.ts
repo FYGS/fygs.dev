@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { t, type Dictionary } from "intlayer";
 
 const contactSectionContent = {
@@ -110,7 +111,7 @@ const contactSectionContent = {
       }),
     },
     email: {
-      name: "me@contact.com",
+      name: CONTACT_ADDRESSES.contact,
       description: t({
         en: "Email me for any inquiries",
         fr: "Envoyez-moi un email pour toute demande",

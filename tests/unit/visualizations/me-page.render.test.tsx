@@ -23,16 +23,16 @@ describe("/me page rendering (server component, real intlayer dictionaries)", ()
     expect(result).toMatchInlineSnapshot(`
       {
         "en": [
-          112666,
-          "b046d124",
+          112660,
+          "9e9d7a03",
         ],
         "es": [
-          112898,
-          "82b27ffd",
+          112892,
+          "bb07d428",
         ],
         "fr": [
-          113033,
-          "b46c2fec",
+          113027,
+          "7ef113fd",
         ],
       }
     `);
@@ -43,6 +43,6 @@ describe("/me page rendering (server component, real intlayer dictionaries)", ()
     expect(await html("en")).toBe(en);
     expect(await html("fr")).not.toBe(en);
     expect(en).toContain("Fernand SOUALO");
-    expect(en).toContain("fygs.dev@gmail.com");
+    expect(en).toContain("contact@fygs.dev");
   });
 });

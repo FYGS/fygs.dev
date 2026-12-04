@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { SITE_BASE_URL } from "@/app/_lib/constants";
 
 import { escapeHtml, singleLine } from "@/lib/html-escape";
@@ -411,7 +412,7 @@ export class ContactEmailTemplates {
                     </p>
                     <p style="margin: 0; font-size: 12px;">
                         <a href="${SITE_BASE_URL}" style="color: #667eea;">fygs.dev</a> | 
-                        <a href="mailto:contact@fygs.dev" style="color: #667eea;">contact@fygs.dev</a>
+                        <a href="mailto:${CONTACT_ADDRESSES.contact}" style="color: #667eea;">${CONTACT_ADDRESSES.contact}</a>
                     </p>
                     <p style="margin: 15px 0 0 0; font-size: 12px;">
                         © 2025 FYGS Learning Platform. Tous droits réservés.

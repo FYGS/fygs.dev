@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { SITE_URL } from "@/app/_lib/constants";
 import { escapeHtml } from "@/lib/html-escape";
 import { createBaseTemplate } from "./base";
@@ -46,7 +47,7 @@ export class SecurityEmailTemplates {
       <div class="content">
         <h2>Bonjour ${escapeHtml(userName)},</h2>
         <p>La double authentification de votre compte FYGS vient d'être <strong>${verb}</strong>.</p>
-        <p><strong>Si vous n'êtes pas à l'origine de cette modification</strong>, changez immédiatement votre mot de passe et contactez <a href="mailto:security@fygs.dev">security@fygs.dev</a>.</p>
+        <p><strong>Si vous n'êtes pas à l'origine de cette modification</strong>, changez immédiatement votre mot de passe et contactez <a href="mailto:${CONTACT_ADDRESSES.security}">${CONTACT_ADDRESSES.security}</a>.</p>
         <a href="${escapeHtml(SITE_URL)}/profile/security" class="cta-button">Gérer la sécurité de mon compte</a>
       </div>
       <div class="footer"><p>FYGS Learning Platform - Équipe Sécurité</p></div>
@@ -67,7 +68,7 @@ export class SecurityEmailTemplates {
       <div class="content">
         <h2>Bonjour ${escapeHtml(userName)},</h2>
         <p>Votre compte FYGS a été supprimé et vos données personnelles anonymisées. Les justificatifs de paiement sont conservés pour la durée que la loi impose.</p>
-        <p><strong>Vous n'êtes pas à l'origine de cette suppression ?</strong> Écrivez immédiatement à <a href="mailto:security@fygs.dev">security@fygs.dev</a>.</p>
+        <p><strong>Vous n'êtes pas à l'origine de cette suppression ?</strong> Écrivez immédiatement à <a href="mailto:${CONTACT_ADDRESSES.security}">${CONTACT_ADDRESSES.security}</a>.</p>
       </div>
       <div class="footer"><p>FYGS Learning Platform</p></div>
     `;

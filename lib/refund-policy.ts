@@ -1,3 +1,5 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
+
 /**
  * Refund policy, the same for the subscription and for a course bought on its own: a refund can be asked for within
  * 14 days (FR-006). For a course, it must not be finished yet (no certificate issued): the course was followed to
@@ -54,4 +56,4 @@ export function isInRefundCooldown(refundedAt: Date, now: Date = new Date()): bo
 }
 
 /** Where a learner is sent when a rule above refuses them. */
-export const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || "fygs.dev@gmail.com";
+export const SUPPORT_EMAIL = CONTACT_ADDRESSES.support;

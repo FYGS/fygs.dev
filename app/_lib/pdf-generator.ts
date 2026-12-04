@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import type { Certification, Education, Language, Skill } from "@/types/cv";
 import { jsPDF } from "jspdf";
 import {
@@ -165,7 +166,7 @@ export const generatePDF = (locale: string = "en") => {
     s += 5;
 
     const contacts = [
-      { k: "Email", v: "fygs.dev@gmail.com" },
+      { k: "Email", v: CONTACT_ADDRESSES.contact },
       { k: "Phone", v: "+33 6 44 80 85 30" },
       { k: "LinkedIn", v: "linkedin.com/in/fernandsoualo" },
       { k: "Web", v: "fygs.dev" },

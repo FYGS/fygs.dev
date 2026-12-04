@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { Card } from "@/components/ui/card";
 import { DownloadCVButton } from "@/components/ui/download-cv-button";
 import { Mail, MapPin } from "lucide-react";
@@ -23,7 +24,7 @@ export function ResumeHeader({ cv }: { cv: CvPage }) {
               <MapPin className="h-3.5 w-3.5" /> Paris, France
             </span>
             <span className="flex items-center gap-1.5">
-              <Mail className="h-3.5 w-3.5" /> fygs.dev@gmail.com
+              <Mail className="h-3.5 w-3.5" /> {CONTACT_ADDRESSES.contact}
             </span>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { serializeJsonLd } from "@/lib/jsonld";
 
 const SITE_URL = "https://fygs.dev";
@@ -85,7 +86,7 @@ function getSchemas(pathname: string): object[] {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      email: "fygs.dev@gmail.com",
+      email: CONTACT_ADDRESSES.contact,
       contactType: "customer support",
     },
   });
