@@ -87,10 +87,13 @@ describe("set_course_cover", () => {
     const client = await connect(owner.id);
 
     const result = data(await call(client, "set_course_cover", { courseId: course.id }));
-    expect(result.thumbnail).toMatch(/^https:\/\/images\.test\/courses\/cover_\d+_[a-f0-9]{12}\.png$/);
+    expect(result.thumbnail).toMatch(/^https:\/\/images\.test\/courses\/draft-cover_\d+_[a-f0-9]{12}\.png$/);
     expect((await db.course.findUniqueOrThrow({ where: { id: course.id } })).thumbnail).toBe(result.thumbnail);
     expect(stored.puts).toHaveLength(1);
     expect(await db.mediaObject.count({ where: { userId: owner.id, kind: "IMAGE" } })).toBe(1);
+    // the audit asks a human to replace a cover drawn by the server
+    const audit = data(await call(client, "audit_course", { courseId: course.id }));
+    expect(JSON.stringify(audit.forHumans)).toContain("provisoire");
   });
 
   it("re-encodes a provided image to 1280 x 720 WebP and refuses what is not an image", async () => {
@@ -100,7 +103,8 @@ describe("set_course_cover", () => {
 
     const png = await sharp({ create: { width: 400, height: 400, channels: 3, background: "#336699" } }).png().toBuffer();
     const result = data(await call(client, "set_course_cover", { courseId: course.id, imageBase64: png.toString("base64") }));
-    expect(result.thumbnail).toMatch(/\.webp$/);
+    expect(result.thumbnail).toMatch(/\/cover_\d+_[a-f0-9]{12}\.webp$/);
+    expect(result.thumbnail).not.toContain("draft-cover");
     expect(stored.puts[0].type).toBe("image/webp");
 
     const bad = await call(client, "set_course_cover", { courseId: course.id, imageBase64: Buffer.from("<svg onload=alert(1)></svg>".repeat(10)).toString("base64") });
