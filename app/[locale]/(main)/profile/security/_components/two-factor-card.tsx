@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Check, Copy, Download, ShieldCheck, ShieldOff } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -233,8 +234,12 @@ export function TwoFactorCard({ enabled, hasPassword, email, staffRole, pendingS
           <div className="space-y-4">
             <ol className="list-decimal space-y-3 pl-5 text-sm">
               <li>
-                Ouvrez votre application d&apos;authentification (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…) et
-                ajoutez un compte avec cette clé :
+                Ouvrez votre application d&apos;authentification (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…),
+                choisissez « Ajouter un compte », puis scannez ce QR code :
+                <div className="mt-2 inline-block rounded-md border bg-white p-3" role="img" aria-label="QR code de configuration">
+                  <QRCodeSVG value={uri} size={176} level="M" />
+                </div>
+                <p className="mt-3">Impossible de scanner ? Saisissez cette clé à la place :</p>
                 <div className="mt-2 rounded-md border bg-muted/40 p-3">
                   <p className="select-all break-all font-mono text-base tracking-wider" aria-label="Clé de configuration">{groupKey(secret)}</p>
                 </div>
@@ -246,7 +251,7 @@ export function TwoFactorCard({ enabled, hasPassword, email, staffRole, pendingS
                   . Choisissez un code « basé sur le temps ».
                 </p>
               </li>
-              <li>Saisissez le code à 6 chiffres qu&apos;elle affiche pour confirmer.</li>
+              <li>L&apos;application affiche alors un code à 6 chiffres qui change toutes les 30 secondes : saisissez-le ci-dessous pour confirmer.</li>
             </ol>
             <form
               className="space-y-3"
