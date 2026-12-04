@@ -23,6 +23,8 @@ export const MAX_TAGS = 80;
 const TAG_NAME = /^[\p{L}\p{N}][\p{L}\p{N} +#.&'’/-]{1,29}$/u;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 export const COVER_MAX_BASE64 = 4_000_000;
+/** Covers drawn by the server are named with this prefix, so that the audit can ask a human to replace them. */
+export const DRAFT_COVER_PREFIX = "draft-cover";
 const COVER_MAX_INPUT_PIXELS = 40_000_000;
 
 export const normalizeTagName = (name: string) => name.replace(/\s+/g, " ").trim();
@@ -72,7 +74,7 @@ export function registerAssetWriteTools(server: McpServer, principal: McpPrincip
     {
       title: "Définir la couverture d'une formation",
       description:
-        "Donne une image de couverture (1280 x 720) à une formation en brouillon. Sans imageBase64, le serveur dessine la couverture à partir du titre, de la catégorie et du niveau. Avec imageBase64 (PNG, JPEG, GIF ou WebP encodé en base64, 3 Mo environ au plus), l'image est recadrée et réencodée en WebP : seul son contenu visuel est conservé.",
+        "Donne une image de couverture (1280 x 720) à une formation en brouillon. Préférez une vraie image (imageBase64) : demandez-en une à l'utilisateur ou générez-en une si votre client sait le faire. Sans imageBase64, le serveur dessine une couverture provisoire très simple (titre, catégorie, niveau) que l'audit fait remplacer avant publication. Avec imageBase64 (PNG, JPEG, GIF ou WebP encodé en base64, 3 Mo environ au plus), l'image est recadrée et réencodée en WebP : seul son contenu visuel est conservé.",
       inputSchema: {
         courseId: id,
         imageBase64: z.string().min(100).max(COVER_MAX_BASE64).optional().describe("Image à utiliser ; absente : couverture dessinée par le serveur"),
@@ -120,7 +122,7 @@ export function registerAssetWriteTools(server: McpServer, principal: McpPrincip
             return { success: false, error: "L'image n'a pas pu être lue ou dessinée : essayez un autre fichier." };
           }
 
-          const objectName = `courses/cover_${Date.now()}_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}.${type === "image/webp" ? "webp" : "png"}`;
+          const objectName = `courses/${source ? "cover" : DRAFT_COVER_PREFIX}_${Date.now()}_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}.${type === "image/webp" ? "webp" : "png"}`;
           try {
             await reserveMedia({ key: objectName, userId: principal.user.id, role: principal.user.role, kind: "IMAGE", contentType: type, sizeBytes: bytes.length });
           } catch (error) {
