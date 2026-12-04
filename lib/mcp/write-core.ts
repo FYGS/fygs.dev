@@ -16,8 +16,12 @@ import type { McpPrincipal } from "./token";
  * None of them publishes, deletes, or touches prices and access: the list is frozen by a test.
  */
 
-/** Writes per account per rolling 24 hours (a mistaken loop stops here). */
-export const DAILY_WRITE_CAP = 500;
+/**
+ * Writes per account per rolling 24 hours (a mistaken loop stops here). 500 stopped real authoring sessions (one
+ * course is several hundred writes), so the default is 5000; `MCP_DAILY_WRITE_CAP` overrides it, `0` turns the cap off.
+ */
+const configuredCap = Number(process.env.MCP_DAILY_WRITE_CAP ?? "");
+export const DAILY_WRITE_CAP = Number.isInteger(configuredCap) && configuredCap >= 0 && process.env.MCP_DAILY_WRITE_CAP ? configuredCap : 5000;
 /** Drafts one account may own. */
 export const MAX_COURSES = 50;
 export const LESSON_CONTENT_MAX = 100_000;
@@ -94,7 +98,7 @@ export async function resolveWritable(principal: McpPrincipal, locator: Locator)
 export async function capReached(principal: McpPrincipal): Promise<boolean> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const count = await db.auditLog.count({ where: { actorId: principal.user.id, action: "mcp.write", createdAt: { gte: since } } });
-  return count >= DAILY_WRITE_CAP;
+  return DAILY_WRITE_CAP > 0 && count >= DAILY_WRITE_CAP;
 }
 
 export async function outlineOf(courseId: string) {

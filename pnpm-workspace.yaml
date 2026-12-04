@@ -17,7 +17,7 @@ overrides:
   decode-uri-component: ">=0.5.0"
   webpack: ">=5.105.0"
   "fflate@<0.7.5": ">=0.7.5"
-  "dompurify@<=3.4.15": ">=3.4.17"
+  "dompurify@<3.5.0": ">=3.5.0"
   # @tailwindcss/typography pins postcss-selector-parser 6.0.10 (quadratic-complexity advisory, fixed in 7.1.6)
   "@tailwindcss/typography>postcss-selector-parser": ">=7.1.7"
   # cross-spawn 7.0.x: command injection on Windows when spawning batch files (GHSA-ghv9-86vm-4v8m, critical), fixed in 7.1.0
