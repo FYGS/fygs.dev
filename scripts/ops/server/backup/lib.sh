@@ -8,7 +8,7 @@ notify() { # $1 subject, $2 body
   KEY=$(grep '^RESEND_KEY=' /opt/fygs-backup/notify.env | cut -d= -f2-)
   S=$(printf '%s' "$1" | sed 's/"/\\"/g'); T=$(printf '%s' "$2" | sed 's/\/\\/g; s/"/\\"/g' | tr '\n' ' ' | cut -c1-1500)
   curl -s -m 20 -o /dev/null -X POST https://api.resend.com/emails -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
-    -d "{\"from\":\"FYGS Ops <noreply@fygs.dev>\",\"to\":[\"contact@fygs.dev\"],\"subject\":\"$S\",\"text\":\"$T\"}" || true
+    -d "{\"from\":\"FYGS Ops <noreply@fygs.dev>\",\"to\":[\"support@fygs.dev\"],\"subject\":\"$S\",\"text\":\"$T\"}" || true
 }
 # Run a job; on failure mail the last lines of its output, on success write a marker the daily check reads.
 run_job() { # $1 name, rest: command
