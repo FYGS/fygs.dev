@@ -23,6 +23,7 @@
 
 
 ### Fixed
+- Sales page: the description, the blocks of the information section (organisation, prerequisites, resources, evaluation) and the answers of the FAQ now keep the line breaks and blank lines their author typed (paragraphs and single line breaks), with a little more space around paragraphs and lists.
 - MCP OAuth routes now follow the `MCP_AUTHORING_ENABLED` switch: with it off, dynamic client registration, authorization, token, consent, the signing keys (`/api/auth/jwks`) and the `/.well-known/oauth-*` metadata answer 404, as the endpoint already did.
 - Intermittent React error #418 on community pages: relative dates ("5 minutes ago") were computed at server render and again at hydration, and differed when a minute boundary fell in between; they now go through a shared `TimeAgo` component that tolerates the difference.
 
