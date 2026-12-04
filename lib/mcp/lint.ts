@@ -1,4 +1,5 @@
 import { CODE_LANGUAGES } from "@/lib/curriculum/content";
+import { findTypography } from "./typography";
 
 /**
  * Mechanical checks on a lesson, shared by the `lint_lesson` tool and (later) `audit_course`
@@ -56,6 +57,14 @@ export function lintLesson(content: string): LintReport {
 
   if (/<\s*(script|iframe|object|embed|style)\b/i.test(content) || /\son[a-z]+\s*=/i.test(content)) {
     issues.push({ severity: "error", rule: "unsafe-html", message: "Balises ou attributs actifs interdits (script, iframe, gestionnaires on…) : le serveur les retire." });
+  }
+  const typography = findTypography(content);
+  if (typography.total > 0) {
+    issues.push({
+      severity: "warning",
+      rule: "typography",
+      message: `Caractères typographiques à éviter : ${typography.found.map((f) => `${f.count} ${f.mark}`).join(", ")}. Écrire avec - ' " et ... (le serveur les remplace à l'écriture, hors code).`,
+    });
   }
   if (readingMinutes < MIN_MINUTES) {
     issues.push({ severity: "warning", rule: "too-short", message: `Environ ${readingMinutes} min de lecture : la cible est de ${MIN_MINUTES} à ${MAX_MINUTES} min (hors code).` });

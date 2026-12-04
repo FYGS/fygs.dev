@@ -259,3 +259,10 @@ Définition de fini, comme les autres chantiers : `tsc` 0, `eslint` 0, tests uni
 - `set_course_cover` ne touche que les brouillons du compte. Sans image, le serveur dessine la couverture (`next/og`, PNG 1280 x 720, dégradé par catégorie, titre, catégorie, niveau) ; avec `imageBase64` (4 Mo de texte au plus), le type est lu dans les octets (`detectImageType`), l'image est recadrée et réencodée en WebP par `sharp` (limite de pixels, métadonnées perdues) puis stockée comme les envois du builder (dossier `courses`, quota `reserveMedia`). `update_course_info` refuse toujours `thumbnail` ;
 - la couverture dessinée par le serveur n'est qu'un dépannage : elle est nommée `draft-cover_…`, le guide demande une vraie image (`imageBase64`) et la liste « forHumans » de l'audit demande de remplacer une couverture `draft-cover_` avant publication ;
 - les parcours (`create_path`, `update_path`) existaient déjà depuis l'étape M6 ; ils n'ont toujours pas de couverture dessinée.
+
+**Amendement 10 (2026-12-04), typographie simple et lecture de la fiche** :
+
+- `lib/mcp/typography.ts` réécrit, avant que le tool ne les reçoive (`withPlainText`, appliqué à tous les tools d'écriture), tous les textes : tirets longs, tirets typographiques, apostrophes et guillemets courbes, point de suspension en un caractère, flèches, puces typographiques, espaces insécables ou fines et caractères invisibles. Le code (blocs, code en ligne, `pre`, `code`) n'est jamais modifié ; les guillemets français « » restent. Les identifiants, adresses, `imageBase64` et le texte `find` de `replace_in_lesson` (qui doit correspondre au texte stocké) sont transmis tels quels. Le résultat porte une note quand quelque chose a été remplacé ;
+- `lint_lesson` signale ces caractères (avertissement `typography`) et `audit_course` les exige absents de la fiche et des leçons ;
+- `get_course_info` (lecture) renvoie la fiche d'une formation du compte, publiée ou non ;
+- le guide demande les champs publics en Markdown aéré (introduction, puis listes, paragraphes séparés par une ligne vide).
