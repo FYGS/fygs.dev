@@ -1,4 +1,5 @@
 "use client";
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { ContactCard } from "./ContactCard";
 import { Section } from "./Section";
 import { motion } from "framer-motion";
@@ -102,8 +103,8 @@ export const Contact = () => {
           >
             <ContactCard
               className="h-full"
-              url="mailto:fygs.dev@gmail.com"
-              name="me@contact.com"
+              url={`mailto:${CONTACT_ADDRESSES.contact}`}
+              name={CONTACT_ADDRESSES.contact}
               description="Email me for any inquiries"
               image="/images/contact/email-avatar.webp"
               mediumImage="/images/contact/gmail.svg"

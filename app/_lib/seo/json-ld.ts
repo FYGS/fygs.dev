@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { SITE_URL } from "../constants";
 
 // ─── JSON-LD Schema Generators ──────────────────────────────────────────────
@@ -124,7 +125,7 @@ export function getContactJsonLd() {
     mainEntity: {
       "@type": "Person",
       name: "Fernand SOUALO",
-      email: "fygs.dev@gmail.com",
+      email: CONTACT_ADDRESSES.contact,
       url: `${SITE_URL}/me`,
     },
   };

@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -274,7 +275,7 @@ export default function PrivacyPage() {
               <div className="space-y-3">
                 <p className="font-medium text-slate-200 flex items-center gap-2">
                   <Mail className="w-4 h-4 text-purple-400" />
-                  Email: fygs.dev@gmail.com
+                  Email: {CONTACT_ADDRESSES.contact}
                 </p>
                 <p className="font-medium text-slate-200 flex items-center gap-2">
                   <Key className="w-4 h-4 text-blue-400" />

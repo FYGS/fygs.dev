@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import Link from "next/link";
 import { AvailabilityIndicator } from "@/components/ui/availability-indicator";
 import { buttonVariants } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export function CtaSection({ cv }: { cv: CvPage }) {
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
           <Link
-            href="mailto:fygs.dev@gmail.com"
+            href={`mailto:${CONTACT_ADDRESSES.contact}`}
             className={cn(
               buttonVariants({ variant: "default", size: "lg" }),
               "group min-w-[200px] bg-primary/90 hover:bg-primary transition-all duration-300",
@@ -69,7 +70,7 @@ export function CtaSection({ cv }: { cv: CvPage }) {
         <div className="flex flex-wrap justify-center gap-6 pt-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2 hover:text-primary transition-colors duration-300">
             <Mail className="h-4 w-4" />
-            fygs.dev@gmail.com
+            {CONTACT_ADDRESSES.contact}
           </div>
           <div className="flex items-center gap-2 hover:text-primary transition-colors duration-300">
             <Phone className="h-4 w-4" />

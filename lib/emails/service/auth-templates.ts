@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { SITE_BASE_URL } from "@/app/_lib/constants";
 
 import { escapeHtml } from "@/lib/html-escape";
@@ -95,7 +96,7 @@ export class AuthEmailTemplates {
               
               <p>Si vous n'avez pas demandé cette réinitialisation, vous pouvez ignorer cet email en toute sécurité. Votre mot de passe actuel restera inchangé.</p>
               
-              <p>Besoin d'aide ? Contactez notre support à support@fygs.dev</p>
+              <p>Besoin d'aide ? Contactez notre support à ${CONTACT_ADDRESSES.support}</p>
               
               <p>L'équipe FYGS</p>
             </div>

@@ -55,7 +55,7 @@ exports[`seo-config (pinned) > json-ld generators 1`] = `
     "@type": "ContactPage",
     "mainEntity": {
       "@type": "Person",
-      "email": "fygs.dev@gmail.com",
+      "email": "contact@fygs.dev",
       "name": "Fernand SOUALO",
       "url": "http://localhost:3000/me",
     },

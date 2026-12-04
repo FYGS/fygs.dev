@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { t, type Dictionary } from "intlayer";
 
 const contactPageContent = {
@@ -36,7 +37,7 @@ const contactPageContent = {
           fr: "Email",
           es: "Correo electrónico",
         }),
-        description: "fygs.dev@gmail.com",
+        description: CONTACT_ADDRESSES.contact,
       },
       {
         icon: "Calendar",

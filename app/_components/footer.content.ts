@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESSES } from "@/lib/contact-addresses";
 import { t, type Dictionary } from "intlayer";
 
 const footerContent = {
@@ -232,8 +233,8 @@ const footerContent = {
     contact: {
       items: [
         {
-          href: "mailto:fygs.dev@gmail.com",
-          label: "fygs.dev@gmail.com",
+          href: `mailto:${CONTACT_ADDRESSES.contact}`,
+          label: CONTACT_ADDRESSES.contact,
         },
         {
           href: "tel:+33644808530",
