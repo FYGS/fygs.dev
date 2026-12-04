@@ -162,7 +162,7 @@ export function createAuthoringServer(principal: McpPrincipal): McpServer {
     "list_tags",
     {
       title: "Lister les étiquettes",
-      description: "Étiquettes existantes (partagées par tout le site) à choisir avec set_course_tags. Aucune ne peut être créée ici.",
+      description: "Étiquettes existantes (partagées par tout le site) à choisir avec set_course_tags. Si celle qu'il faut n'existe pas, create_tag l'ajoute.",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
