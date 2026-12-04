@@ -5,6 +5,8 @@ import { categoryLabel, LEVEL_BADGE_CLASSES, levelLabel } from "@/lib/courses/la
 import { formatMinutes } from "@/lib/format-duration";
 import { formatNumber } from "@/lib/price-format";
 
+const BLANK_LINE = /\n\s*\n/;
+
 interface CourseHeaderProps {
   title: string;
   description: string;
@@ -61,7 +63,18 @@ export function CourseHeader({
         </div>
 
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
-        <p className="text-lg leading-relaxed text-muted-foreground">{description}</p>
+        <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
+          {/* A blank line starts a paragraph, a single line break stays a line break */}
+          {description
+            .split(BLANK_LINE)
+            .map((paragraph) => paragraph.trim())
+            .filter(Boolean)
+            .map((paragraph, index) => (
+              <p key={index} className="whitespace-pre-line">
+                {paragraph}
+              </p>
+            ))}
+        </div>
 
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
           {instructorName && (

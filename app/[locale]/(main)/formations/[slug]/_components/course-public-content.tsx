@@ -36,7 +36,7 @@ export function CoursePublicContent({ course }: CoursePublicContentProps) {
           <AccordionItem key={section.id} value={section.id}>
             <AccordionTrigger className="text-left">{section.title}</AccordionTrigger>
             <AccordionContent>
-              <div className="prose prose-neutral max-w-none dark:prose-invert prose-sm">
+              <div className="prose prose-neutral max-w-none dark:prose-invert prose-sm prose-p:my-3 prose-p:whitespace-pre-line prose-ul:my-3 prose-ol:my-3 prose-li:my-1">
                 <LessonContentRenderer content={section.content!} />
               </div>
             </AccordionContent>
