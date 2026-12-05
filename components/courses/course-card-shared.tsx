@@ -51,7 +51,9 @@ export function CourseCardShared({ course, size = "default", className }: Course
   const priceLabel =
     offer.kind === "free"
       ? content.price.free.value
-      : offer.price === null
+      : offer.kind === "open"
+        ? "Suivi gratuit"
+        : offer.price === null
         ? content.price.subscriptionOnly.value
         : formatPrice(offer.price, { freeLabel: false });
   // A bought or enrolled course no longer shows a price to pay
@@ -79,6 +81,10 @@ export function CourseCardShared({ course, size = "default", className }: Course
             {status !== "none" ? (
               <Badge variant="secondary" className={STATUS_CLASSES[status]}>
                 {content.status[status].value}
+              </Badge>
+            ) : offer.kind === "open" ? (
+              <Badge variant="secondary" className="bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                Suivi gratuit
               </Badge>
             ) : offer.kind === "premium" ? (
               <Badge className="flex items-center gap-1 bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
@@ -132,6 +138,11 @@ export function CourseCardShared({ course, size = "default", className }: Course
         <div className="flex w-full flex-wrap items-end justify-between gap-3">
           <div className="space-y-0.5">
             {showPrice && <p className={cn("font-bold", compact ? "text-sm" : "text-xl")}>{priceLabel}</p>}
+            {showPrice && offer.kind === "open" && offer.price !== null && (
+              <p className="text-xs font-medium text-muted-foreground">
+                Quiz, labs et certificat : {formatPrice(offer.price, { freeLabel: false })}
+              </p>
+            )}
             {showPrice && offer.kind === "premium" && offer.price !== null && (
               <p className="flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-200">
                 <Crown className="h-3 w-3" aria-hidden /> {content.price.orPremium.value}

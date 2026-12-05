@@ -99,7 +99,7 @@ export async function startFinalExam(input: z.infer<typeof startSchema>): Promis
     if (await limited(uid, "exam-start", 20)) return { success: false, error: "Trop de requêtes, réessayez dans un instant" };
 
     const access = await AccessService.checkCourseAccess(uid, courseId);
-    if (!access.canAccessCourse) return { success: false, error: "Accès refusé" };
+    if (!access.canAccessCourse || !access.canAccessAssessments) return { success: false, error: "Accès refusé" };
     // The author (or an admin) trying the exam holds no learner's right: nothing is stored. Whoever holds one sits it for real.
     const staff = !access.recordsProgress;
 
@@ -173,7 +173,7 @@ export async function submitFinalExam(input: z.infer<typeof submitSchema>): Prom
     if (!exam) return { success: false, error: "Examen introuvable" };
 
     const access = await AccessService.checkCourseAccess(uid, exam.courseId);
-    if (!access.canAccessCourse) return { success: false, error: "Accès refusé" };
+    if (!access.canAccessCourse || !access.canAccessAssessments) return { success: false, error: "Accès refusé" };
     const staff = !access.recordsProgress;
     // A learner only sits a published exam (the author may try their own drafts). A withdrawn course keeps its exam
     // for the people who hold the course (FR-041).

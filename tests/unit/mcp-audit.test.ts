@@ -111,6 +111,17 @@ describe("audit_course rules", () => {
     expect(report.note).toMatch(/pas la qualité/);
   });
 
+  it("on an OPEN course, recommends marking the labs as paid lessons, and only then", () => {
+    const input = goodInput();
+    expect(rules(auditCourseData(input))).not.toContain("open-tier");
+    input.course.accessTier = "OPEN";
+    const open = auditCourseData(input);
+    expect(rules(open)).toContain("open-tier");
+    expect(open.required).toBe(0);
+    for (const mod of input.modules) for (const l of mod.lessons) if (l.title === "Lab") l.paidOnly = true;
+    expect(rules(auditCourseData(input))).not.toContain("open-tier");
+  });
+
   it("fails an empty course on every front", () => {
     const report = auditCourseData({ ...goodInput(), course: { ...goodInput().course, objectives: [], faq: [], publicStructure: null, description: "x" }, modules: [], exam: null });
     expect(report.complete).toBe(false);

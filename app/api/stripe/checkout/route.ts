@@ -6,7 +6,7 @@ import { stripe } from "@/lib/stripe";
 import { SITE_BASE_URL } from "@/app/_lib/constants";
 import { resolveRequestedPriceId } from "@/lib/subscription-pricing";
 import { db } from "@/lib/db";
-import { getEntitlement, isSubscriptionActive } from "@/lib/access/entitlement";
+import { blocksPurchase, getEntitlement, isSubscriptionActive } from "@/lib/access/entitlement";
 import { courseOffer } from "@/lib/access/offer";
 import { MIN_COURSE_PRICE_EUR } from "@/lib/price-format";
 import { PaymentKind, Prisma, SubscriptionPlan, SubscriptionStatus, PaymentStatus } from "@/lib/generated/prisma/browser";
@@ -69,10 +69,9 @@ export async function POST(req: NextRequest) {
 
       return await withPurchaseLock(userId, course.id, async () => {
         const entitlement = await getEntitlement({ id: userId, role: session.user.role }, course.id);
-        if (entitlement?.purchased) return fail(409, "Vous avez déjà acheté cette formation.", "ALREADY_PURCHASED");
-        if (entitlement?.eligible || entitlement?.isStaff) {
-          return fail(409, "Vous avez déjà accès à cette formation : inutile de l’acheter.", "ALREADY_ENTITLED");
-        }
+        const blocked = blocksPurchase(entitlement, course.accessTier);
+        if (blocked === "ALREADY_PURCHASED") return fail(409, "Vous avez déjà acheté cette formation.", blocked);
+        if (blocked) return fail(409, "Vous avez déjà accès à cette formation : inutile de l’acheter.", blocked);
         const product = { kind: "course", courseId: course.id } as const;
         const cooldown = await refundCooldown(userId, product);
         if (cooldown) return fail(409, refundCooldownMessage(product, cooldown), "REFUND_COOLDOWN");

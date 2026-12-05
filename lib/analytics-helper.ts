@@ -35,7 +35,7 @@ export interface AnalyticsEventPayload {
 export interface EnrollmentEventProperties {
   courseId: string
   courseTitle?: string
-  courseTier: 'FREE' | 'PREMIUM'
+  courseTier: 'FREE' | 'PREMIUM' | 'OPEN'
   enrollmentSource: 'catalog' | 'recommendation' | 'direct_link' | 'admin'
   hasActiveSubscription: boolean
   timestamp: string

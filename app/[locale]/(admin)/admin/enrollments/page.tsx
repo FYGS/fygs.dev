@@ -54,8 +54,8 @@ export default async function EnrollmentsPage({ searchParams }: { searchParams: 
               </Td>
               <Td>{row.courseTitle}</Td>
               <Td>
-                <Badge variant={row.accessTier === "PREMIUM" ? "default" : "secondary"}>
-                  {row.accessTier === "PREMIUM" ? "Premium" : "Gratuite"}
+                <Badge variant={row.accessTier === "FREE" ? "secondary" : "default"}>
+                  {row.accessTier === "PREMIUM" ? "Premium" : row.accessTier === "OPEN" ? "Suivi gratuit" : "Gratuite"}
                 </Badge>
               </Td>
               <Td className="whitespace-nowrap">{formatDateTime(row.enrolledAt)}</Td>

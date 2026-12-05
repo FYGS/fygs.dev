@@ -54,6 +54,8 @@ export interface CourseOfferPanelProps {
   continueHref: string;
   continueLabel: string;
   hasPreview: boolean;
+  /** Quizzes, paid lessons, exam and certificate are open (false for a free follower of an OPEN course). */
+  assessmentsUnlocked: boolean;
   /** Back from Stripe and the access is not confirmed yet: buying again is disabled. */
   paymentPending: boolean;
   includes: {
@@ -78,6 +80,7 @@ export function CourseOfferPanel({
   continueHref,
   continueLabel,
   hasPreview,
+  assessmentsUnlocked,
   paymentPending,
   includes,
 }: CourseOfferPanelProps) {
@@ -121,15 +124,19 @@ export function CourseOfferPanel({
     setBuying(false);
   };
 
-  const purchasable = offer.kind === "premium" && offer.price !== null;
-  const priceText = offer.kind === "free" ? "Gratuite" : offer.price !== null ? formatPrice(offer.price, { freeLabel: false }) : "Premium";
+  const open = offer.kind === "open";
+  const purchasable = (offer.kind === "premium" || offer.kind === "open") && offer.price !== null;
+  const unlockPrice = purchasable && offer.price !== null ? formatPrice(offer.price, { freeLabel: false }) : null;
+  const priceText = offer.kind === "free" ? "Gratuite" : open ? "Suivi gratuit" : offer.price !== null ? formatPrice(offer.price, { freeLabel: false }) : "Premium";
+  // An OPEN course: the lessons are free; one button unlocks the quizzes, the labs, the exam and the certificate
+  const showUnlock = open && !assessmentsUnlocked && purchasable && (state === "none" || state === "eligible" || state === "entitled");
 
   const accessLine = (() => {
     if (state === "entitled" || state === "eligible") {
       if (source === "purchase") return "Accès à vie : vous avez acheté cette formation.";
       if (source === "subscription") return "Incluse dans votre abonnement Premium, tant qu’il est actif.";
       if (source === "grant") return "Accès offert par l’équipe pédagogique.";
-      if (source === "free") return "Formation gratuite.";
+      if (source === "free") return open ? "Les leçons sont ouvertes. Quiz, labs, examen final et certificat sont payants." : "Formation gratuite.";
     }
     if (state === "staff") return "Vous êtes l’auteur de cette formation (ou administrateur).";
     return null;
@@ -149,7 +156,9 @@ export function CourseOfferPanel({
     includes.lessons > 0 && { icon: Award, text: "Un certificat vérifiable à la fin" },
     offer.kind === "free"
       ? { icon: InfinityIcon, text: "Gratuite, sans limite de durée" }
-      : purchasable
+      : open
+        ? { icon: InfinityIcon, text: `Leçons gratuites, sans limite de durée${unlockPrice ? ` · quiz, labs, examen et certificat : ${unlockPrice}, à vie` : " · quiz, labs, examen et certificat avec Premium"}` }
+        : purchasable
         ? { icon: InfinityIcon, text: "À l’achat : accès à vie · avec Premium : tant que l’abonnement est actif" }
         : { icon: Crown, text: "Réservée aux abonnés Premium" },
   ].filter(Boolean) as { icon: typeof BookOpen; text: string }[];
@@ -183,12 +192,12 @@ export function CourseOfferPanel({
         return (
           <Button asChild className="h-12 w-full text-base">
             <Link href={loginHref(course.slug)}>
-              {offer.kind === "free" ? "Se connecter pour s’inscrire" : purchasable ? "Se connecter pour acheter" : "Se connecter"}
+              {offer.kind === "free" || open ? "Se connecter pour s’inscrire" : purchasable ? "Se connecter pour acheter" : "Se connecter"}
             </Link>
           </Button>
         );
       default:
-        if (offer.kind === "free") {
+        if (offer.kind === "free" || open) {
           return (
             <Button className="h-12 w-full text-base" onClick={enrol} disabled={busy}>
               {enrolling ? <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden /> : <PlayCircle className="mr-2 h-5 w-5" aria-hidden />}
@@ -214,7 +223,7 @@ export function CourseOfferPanel({
     }
   })();
 
-  const showSubscriptionOffer = offer.kind === "premium" && (state === "none" || state === "anonymous" || state === "lapsed") && purchasable;
+  const showSubscriptionOffer = (offer.kind === "premium" || open) && !assessmentsUnlocked && (state === "none" || state === "anonymous" || state === "lapsed") && purchasable;
 
   return (
     <Card className="border-2 shadow-lg">
@@ -241,6 +250,12 @@ export function CourseOfferPanel({
       <CardContent className="space-y-5">
         <div className="space-y-3">
           {primary}
+          {showUnlock && (
+            <Button variant="outline" className="w-full" onClick={buy} disabled={busy || paymentPending}>
+              {buying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : <CreditCard className="mr-2 h-4 w-4" aria-hidden />}
+              Débloquer quiz, labs, examen et certificat · {unlockPrice}
+            </Button>
+          )}
           {showSubscriptionOffer && (
             <Button asChild variant="outline" className="w-full">
               <Link href="/pricing">
@@ -257,7 +272,7 @@ export function CourseOfferPanel({
           )}
         </div>
 
-        {purchasable && state !== "entitled" && state !== "staff" && (
+        {purchasable && (showUnlock || (state !== "entitled" && state !== "staff")) && (
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
             Paiement sécurisé par Stripe. Remboursement sur demande sous {REFUND_WINDOW_DAYS} jours, depuis la page Facturation,

@@ -38,6 +38,8 @@ export default async function QuizPage({ params }: QuizPageProps) {
   // Quizzes record results: they need the course, not just the free sample
   // A quiz records a result: a visitor signs in, a free-sample learner opens the course first
   if (!ctx.user || ctx.mode === "preview") leaveStep(ctx, `/learn/${ctx.course.slug}/quizzes/${quizId}`);
+  // An OPEN course: its quizzes are for who holds a paid right; nothing of the quiz is rendered for the others
+  if (ctx.mode === "full" && !ctx.assessmentsUnlocked) leaveStep(ctx, `/learn/${ctx.course.slug}/quizzes/${quizId}`, "assessments_paid");
   const user = ctx.user;
 
   const staff = ctx.mode === "staff";

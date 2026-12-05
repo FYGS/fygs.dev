@@ -109,7 +109,7 @@ export class CourseRepository {
       published: true,
       ...(category && { category: category as any }),
       ...(level && { level: level as any }),
-      ...(access && { accessTier: access === "free" ? CourseAccessTier.FREE : CourseAccessTier.PREMIUM }),
+      ...(access && { accessTier: access === "free" ? CourseAccessTier.FREE : { in: [CourseAccessTier.PREMIUM, CourseAccessTier.OPEN] } }),
       ...(search && {
         OR: [
           { title: { contains: search, mode: Prisma.QueryMode.insensitive } },

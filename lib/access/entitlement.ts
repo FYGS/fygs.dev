@@ -58,6 +58,11 @@ export interface EntitlementDecision {
   eligible: boolean;
   /** May follow the course and has it in their space: eligible and enrolled, or staff. */
   entitled: boolean;
+  /**
+   * May take the quizzes, the paid lessons and the final exam, and obtain the certificate. Equals `entitled` on a FREE
+   * or PREMIUM course; on an OPEN course only a paid right (purchase, subscription, grant) or staff holds it.
+   */
+  assessmentsUnlocked: boolean;
   source: EntitlementSource | null;
   lapsed: LapsedReason | null;
 }
@@ -88,14 +93,20 @@ export function isSubscriptionActive(
 
 /** The rule, without the database. */
 export function decideEntitlement(facts: EntitlementFacts): EntitlementDecision {
+  const open = facts.tier === CourseAccessTier.OPEN;
+  const subscribed = isSubscriptionActive(facts.subscription);
   let source: EntitlementSource | null = null;
   if (facts.granted) source = "grant";
+  else if (open) source = facts.purchased ? "purchase" : subscribed ? "subscription" : "free";
   else if (facts.tier === CourseAccessTier.FREE) source = "free";
   else if (facts.purchased) source = "purchase";
-  else if (isSubscriptionActive(facts.subscription)) source = "subscription";
+  else if (subscribed) source = "subscription";
 
   const eligible = source !== null;
-  if (eligible && facts.enrolled) return { eligible, entitled: true, source, lapsed: null };
+  const paidRight = facts.granted || facts.purchased || subscribed;
+  if (eligible && facts.enrolled) {
+    return { eligible, entitled: true, assessmentsUnlocked: !open || paidRight, source, lapsed: null };
+  }
 
   let lapsed: LapsedReason | null = null;
   if (facts.enrolled && !eligible) {
@@ -107,8 +118,8 @@ export function decideEntitlement(facts: EntitlementFacts): EntitlementDecision 
           ? "subscription_ended"
           : "premium_required";
   }
-  if (facts.isStaff) return { eligible, entitled: true, source: "staff", lapsed: null };
-  return { eligible, entitled: false, source: eligible ? source : null, lapsed };
+  if (facts.isStaff) return { eligible, entitled: true, assessmentsUnlocked: true, source: "staff", lapsed: null };
+  return { eligible, entitled: false, assessmentsUnlocked: false, source: eligible ? source : null, lapsed };
 }
 
 export interface CourseEntitlement extends EntitlementDecision {
@@ -216,6 +227,21 @@ export async function getEntitlements(viewer: Viewer | string | null, courseIds:
     hasActiveSubscription: isSubscriptionActive(subscription),
     courses: map,
   };
+}
+
+/**
+ * Why a learner cannot start buying a course, or `null` when they can. On an OPEN course everyone is eligible (the
+ * lessons are free), so only a paid right (purchase, subscription, grant) or staff blocks the purchase there.
+ */
+export function blocksPurchase(
+  entitlement: Pick<CourseEntitlement, "eligible" | "source" | "purchased" | "isStaff"> | null | undefined,
+  tier: CourseAccessTier,
+): "ALREADY_PURCHASED" | "ALREADY_ENTITLED" | null {
+  if (!entitlement) return null;
+  if (entitlement.purchased) return "ALREADY_PURCHASED";
+  if (entitlement.isStaff) return "ALREADY_ENTITLED";
+  const holdsRight = tier === CourseAccessTier.OPEN ? entitlement.source !== "free" && entitlement.source !== null : entitlement.eligible;
+  return holdsRight ? "ALREADY_ENTITLED" : null;
 }
 
 /** Entitlement of one course; `null` when the course does not exist. */

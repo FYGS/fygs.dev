@@ -29,6 +29,11 @@ const ICONS: Record<PathCourseStatus, typeof Circle> = {
 function offerText(course: Pick<PathCourseView, "accessTier" | "price">): string {
   const offer = courseOffer(course.accessTier, course.price);
   if (offer.kind === "free") return "Gratuite";
+  if (offer.kind === "open") {
+    return offer.price === null
+      ? "Suivi gratuit, évaluations avec l’abonnement Premium"
+      : `Suivi gratuit, quiz et certificat : ${formatPrice(offer.price, { freeLabel: false })}`;
+  }
   return offer.price === null
     ? "Incluse dans l’abonnement Premium"
     : `${formatPrice(offer.price, { freeLabel: false })} ou incluse dans l’abonnement Premium`;

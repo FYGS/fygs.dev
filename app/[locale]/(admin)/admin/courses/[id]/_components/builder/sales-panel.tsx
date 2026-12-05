@@ -22,7 +22,8 @@ interface Props {
 
 /** What a visitor sees before enrolling: price, trailer, the programme pitch and the questions they ask. */
 export function SalesPanel({ info, update, snapshot, onGoToSection }: Props) {
-  const premium = info.accessTier === "PREMIUM";
+  const open = info.accessTier === "OPEN";
+  const premium = info.accessTier === "PREMIUM" || open;
   const priceMissing = premium && !(info.price !== null && info.price >= MIN_PREMIUM_PRICE);
   const samples = freeSampleLessons(snapshot, info.previewEnabled);
   const draftSamples = allLessons(snapshot).filter((l) => l.isPreview && !l.published);
@@ -44,6 +45,7 @@ export function SalesPanel({ info, update, snapshot, onGoToSection }: Props) {
               <SelectContent>
                 <SelectItem value="FREE">Gratuite — ouverte à tout compte inscrit</SelectItem>
                 <SelectItem value="PREMIUM">Premium — achat à vie ou abonnement</SelectItem>
+                <SelectItem value="OPEN">Suivi gratuit — leçons libres, quiz, labs, examen et certificat payants</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -63,14 +65,16 @@ export function SalesPanel({ info, update, snapshot, onGoToSection }: Props) {
               />
               {priceMissing && (
                 <p id="course-price-error" className="text-sm text-amber-800 dark:text-amber-300">
-                  Un prix d&apos;au moins 0,50 € est nécessaire pour publier une formation premium.
+                  Un prix d&apos;au moins 0,50 € est nécessaire pour publier une formation payante.
                 </p>
               )}
             </div>
           )}
         </div>
         <p className="text-sm text-muted-foreground">
-          {premium
+          {open
+            ? "Les leçons se suivent gratuitement après inscription. Les quiz, les leçons marquées payantes (les labs), l'examen final et le certificat s'ouvrent par un achat à ce prix, ou avec un abonnement Premium actif."
+            : premium
             ? "Ouverte à vie par un achat à ce prix, ou incluse tant que l'apprenant a un abonnement Premium actif."
             : "Ouverte à tout apprenant qui s'inscrit, sans paiement."}
         </p>

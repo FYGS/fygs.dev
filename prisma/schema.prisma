@@ -162,6 +162,8 @@ model Lesson {
   courseId    String
   moduleId    String?
   isPreview   Boolean          @default(false) // Watchable without enrolment, shown as a free sample on the course page
+  /// In an OPEN course, a lesson (a lab, a solution) that needs a purchase or subscription
+  paidOnly    Boolean          @default(false)
   course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   module      Module?          @relation(fields: [moduleId], references: [id])
   progress    Progress[]
@@ -568,6 +570,8 @@ enum PaymentKind {
 enum CourseAccessTier {
   FREE
   PREMIUM
+  /// Lessons are free to follow; quizzes, paid lessons, the final exam and the certificate need a purchase or subscription
+  OPEN
 }
 
 enum ReviewStatus {

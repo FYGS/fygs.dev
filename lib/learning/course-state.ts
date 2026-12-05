@@ -28,6 +28,7 @@ export async function loadCourseOutline(courseId: string, { includeDrafts = fals
         duration: true,
         moduleId: true,
         isPreview: true,
+        paidOnly: true,
         published: true,
       },
     }),

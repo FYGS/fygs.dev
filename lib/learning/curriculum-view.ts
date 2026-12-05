@@ -13,6 +13,8 @@ export interface CurriculumItemView {
   /** The recommended next step for this learner. */
   isNext: boolean;
   isPreview: boolean;
+  /** A paid step of an OPEN course (quiz, exam, lesson flagged paid): shown as paid to whoever cannot open it. */
+  paid: boolean;
 }
 
 export interface CurriculumSectionView {
@@ -34,7 +36,13 @@ export interface CurriculumStats {
 export function buildCurriculumView(
   outline: CourseOutline,
   courseSlug: string,
-  opts: { isDone: (item: OutlineItem) => boolean; nextId: string | null; canOpen: (item: OutlineItem) => boolean },
+  opts: {
+    isDone: (item: OutlineItem) => boolean;
+    nextId: string | null;
+    canOpen: (item: OutlineItem) => boolean;
+    /** The course is OPEN: its quizzes, exam and flagged lessons are paid. */
+    openTier?: boolean;
+  },
 ): CurriculumSectionView[] {
   const view = (item: OutlineItem): CurriculumItemView => ({
     id: item.id,
@@ -46,6 +54,7 @@ export function buildCurriculumView(
     done: opts.isDone(item),
     isNext: item.id === opts.nextId,
     isPreview: item.kind === "lesson" && item.isPreview,
+    paid: !!opts.openTier && (item.kind !== "lesson" || item.paidOnly),
   });
 
   const sections: CurriculumSectionView[] = outline.sections.map((section) => ({
