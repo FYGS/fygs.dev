@@ -78,7 +78,7 @@ Chaque tool d'écriture accepte `dryRun: true` : il valide et renvoie ce qui ser
 | `add_lesson` / `update_lesson` | `createLesson`, `updateLesson` (Markdown ou HTML ; `published` reste faux) |
 | `reorder_lessons` / `move_lesson` | `reorderLessons`, `moveLesson` |
 | `add_resource` / `reorder_resources` | `addResource`, `reorderResources` (liens externes ; l'envoi de fichier n'est pas exposé) |
-| `set_lesson_flags` | `isPreview` (leçon d'aperçu gratuit), `duration` (secondes), `transcript` (texte, jusqu'à `TRANSCRIPT_MAX_LENGTH`) |
+| `set_lesson_flags` | `isPreview` (leçon d'aperçu gratuit), `paidOnly` (leçon payante d'un cours « Suivi gratuit » : labs et solutions ; le niveau d'accès et le prix restent humains), `duration` (secondes), `transcript` (texte, jusqu'à `TRANSCRIPT_MAX_LENGTH`) |
 | `set_module_support` | `createSupport` / `updateSupport` / `reorderSupports` : supports visuels (diapositives titre + contenu) par module |
 | `set_course_extras` | FAQ (`faq`), `objectives`, champs publics (`publicPrerequisites`, `publicStructure`, `publicResources`, `publicEvaluation`), `previewEnabled` |
 | `list_tags` / `set_course_tags` | choisit parmi les **étiquettes existantes** (pas de création : elles sont partagées par tout le site) |

@@ -332,10 +332,11 @@ export function registerWriteTools(server: McpServer, principal: McpPrincipal): 
     "set_lesson_flags",
     {
       title: "Réglages d'une leçon",
-      description: "Aperçu gratuit (isPreview), durée en secondes, transcript texte. Ne publie pas la leçon.",
+      description: "Aperçu gratuit (isPreview), leçon payante dans un cours OPEN (paidOnly, pour les labs), durée en secondes, transcript texte. Ne publie pas la leçon.",
       inputSchema: {
         lessonId: id,
         isPreview: z.boolean().optional(),
+        paidOnly: z.boolean().optional().describe("Leçon payante dans un cours OPEN : labs et solutions. Sans effet sur un cours gratuit ou premium."),
         duration: z.number().int().min(0).max(86_400).nullable().optional(),
         transcript: z.string().max(TRANSCRIPT_MAX_LENGTH).nullable().optional(),
         dryRun,

@@ -135,8 +135,8 @@ export async function updateCourseInfo(
     const tier = (data.accessTier as CourseAccessTier | undefined) ?? current?.accessTier;
     const price =
       data.price !== undefined ? (data.price as number | null) : current?.price == null ? null : Number(current.price);
-    if (current?.published && tier === "PREMIUM" && (price === null || price < MIN_PREMIUM_PRICE)) {
-      return fail("Une formation premium en ligne doit garder un prix d'au moins 0,50 €.");
+    if (current?.published && (tier === "PREMIUM" || tier === "OPEN") && (price === null || price < MIN_PREMIUM_PRICE)) {
+      return fail("Une formation payante en ligne doit garder un prix d'au moins 0,50 €.");
     }
   }
   if (patch.duration !== undefined) {

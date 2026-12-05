@@ -104,6 +104,7 @@ export function LearnersPanel({ courseId, accessTier, isAdmin }: Props) {
         <p className="text-sm text-muted-foreground">
           Les personnes inscrites, leur progression et ce qui leur ouvre la formation.
           {accessTier === "PREMIUM" ? " Une formation premium s'ouvre par un achat, un abonnement actif ou un accès offert." : ""}
+          {accessTier === "OPEN" ? " Dans une formation « Suivi gratuit », l'inscription suffit pour les leçons ; les quiz, les labs, l'examen et le certificat demandent un achat, un abonnement actif ou un accès offert." : ""}
         </p>
       </div>
 
@@ -247,8 +248,10 @@ export function LearnersPanel({ courseId, accessTier, isAdmin }: Props) {
           <AlertDialogHeader>
             <AlertDialogTitle>Retirer l&apos;accès offert à {revokeTarget?.name} ?</AlertDialogTitle>
             <AlertDialogDescription>
-              {accessTier === "PREMIUM"
-                ? "Sans achat ni abonnement, la personne ne pourra plus suivre la formation. Sa progression est conservée et reviendra avec un nouvel accès."
+              {accessTier === "PREMIUM" || accessTier === "OPEN"
+                ? accessTier === "OPEN"
+                  ? "Sans achat ni abonnement, la personne garde les leçons mais perd les quiz, les labs, l'examen et le certificat. Sa progression est conservée."
+                  : "Sans achat ni abonnement, la personne ne pourra plus suivre la formation. Sa progression est conservée et reviendra avec un nouvel accès."
                 : "La formation est gratuite : la personne garde la possibilité de s'y inscrire elle-même. Sa progression est conservée."}
             </AlertDialogDescription>
           </AlertDialogHeader>

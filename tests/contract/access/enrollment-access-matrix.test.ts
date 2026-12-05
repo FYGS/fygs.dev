@@ -20,7 +20,7 @@ const sub = (status: SubscriptionStatus) => ({ status, cancelAtPeriodEnd: false,
 
 describe("free course", () => {
   test("open once enrolled", () => {
-    expect(decideEntitlement(facts({ tier: CourseAccessTier.FREE }))).toEqual({ eligible: true, entitled: true, source: "free", lapsed: null });
+    expect(decideEntitlement(facts({ tier: CourseAccessTier.FREE }))).toEqual({ eligible: true, entitled: true, assessmentsUnlocked: true, source: "free", lapsed: null });
   });
   test("eligible but not entitled before the enrolment, whatever else the learner holds", () => {
     for (const extra of [{}, { subscription: sub(SubscriptionStatus.ACTIVE) }, { purchased: true }]) {
@@ -50,12 +50,13 @@ describe("premium course", () => {
     expect(decideEntitlement(facts({ enrolled: false, subscription: sub(SubscriptionStatus.ACTIVE) }))).toEqual({
       eligible: true,
       entitled: false,
+      assessmentsUnlocked: false,
       source: "subscription",
       lapsed: null,
     });
   });
   test("nothing: neither eligible nor lapsed when not enrolled", () => {
-    expect(decideEntitlement(facts({ enrolled: false }))).toEqual({ eligible: false, entitled: false, source: null, lapsed: null });
+    expect(decideEntitlement(facts({ enrolled: false }))).toEqual({ eligible: false, entitled: false, assessmentsUnlocked: false, source: null, lapsed: null });
   });
 });
 
@@ -75,7 +76,7 @@ describe("lapsed learners say why", () => {
 
 describe("staff", () => {
   test("the author or an admin sees everything, recorded as staff when they hold no real right", () => {
-    expect(decideEntitlement(facts({ enrolled: false, isStaff: true }))).toEqual({ eligible: false, entitled: true, source: "staff", lapsed: null });
+    expect(decideEntitlement(facts({ enrolled: false, isStaff: true }))).toEqual({ eligible: false, entitled: true, assessmentsUnlocked: true, source: "staff", lapsed: null });
   });
   test("a real right wins: the work of a staff member who follows the course is recorded", () => {
     expect(decideEntitlement(facts({ isStaff: true, tier: CourseAccessTier.FREE }))).toMatchObject({ source: "free" });

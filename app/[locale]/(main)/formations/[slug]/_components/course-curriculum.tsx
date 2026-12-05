@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, ChevronRight, Clock, Eye, FileText, GraduationCap, HelpCircle } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Clock, Eye, FileText, GraduationCap, HelpCircle, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -69,6 +69,11 @@ export function CourseCurriculum({ sections, stats, resourceCount, initiallyOpen
                       {item.isPreview && (
                         <Badge variant="secondary" className="gap-1 text-xs">
                           <Eye className="h-3 w-3" aria-hidden /> Aperçu gratuit
+                        </Badge>
+                      )}
+                      {item.paid && !item.href && (
+                        <Badge variant="outline" className="gap-1 text-xs">
+                          <Lock className="h-3 w-3" aria-hidden /> Payant
                         </Badge>
                       )}
                       {item.isNext && <Badge className="text-xs">Suivant</Badge>}

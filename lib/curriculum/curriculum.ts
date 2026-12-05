@@ -29,6 +29,8 @@ export interface LessonSummary {
   order: number;
   published: boolean;
   isPreview: boolean;
+  /** In an OPEN course, the lesson needs a purchase or subscription. */
+  paidOnly: boolean;
   /** Seconds. */
   duration: number | null;
   hasVideo: boolean;
@@ -68,6 +70,7 @@ export async function getCurriculum(courseId: string, client: Client = db): Prom
         order: true,
         published: true,
         isPreview: true,
+        paidOnly: true,
         duration: true,
         videoUrl: true,
         _count: { select: { resources: true } },
@@ -94,6 +97,7 @@ export async function getCurriculum(courseId: string, client: Client = db): Prom
       order: l.order,
       published: l.published,
       isPreview: l.isPreview,
+      paidOnly: l.paidOnly,
       duration: l.duration,
       hasVideo,
       hasContent,
@@ -321,6 +325,8 @@ export interface LessonPatch {
   duration?: number | null;
   published?: boolean;
   isPreview?: boolean;
+  /** In an OPEN course, the lesson needs a purchase or subscription. */
+  paidOnly?: boolean;
   /** WebVTT file of the captions; `null` removes it. */
   captionsUrl?: string | null;
   transcript?: string | null;
@@ -340,6 +346,7 @@ export interface LessonDetail {
   duration: number | null;
   published: boolean;
   isPreview: boolean;
+  paidOnly: boolean;
   captionsUrl: string;
   transcript: string;
   resources: ResourceItem[];
@@ -372,6 +379,7 @@ export async function getLessonDetail(lessonId: string): Promise<LessonDetail | 
     duration: l.duration,
     published: l.published,
     isPreview: l.isPreview,
+    paidOnly: l.paidOnly,
     captionsUrl: l.captionsUrl ?? "",
     transcript: l.transcript ?? "",
     resources: l.resources.map((r) => ({
@@ -434,6 +442,7 @@ export async function updateLesson(lessonId: string, patch: LessonPatch): Promis
   }
   if (patch.published !== undefined) data.published = patch.published;
   if (patch.isPreview !== undefined) data.isPreview = patch.isPreview;
+  if (patch.paidOnly !== undefined) data.paidOnly = patch.paidOnly;
   if (patch.captionsUrl !== undefined) {
     const c = patch.captionsUrl?.trim() ?? "";
     if (c && !isFetchableCaptionsUrl(c)) return fail("L'adresse des sous-titres n'est pas valide (https://, port 443, un nom de domaine public, fichier .vtt).");
@@ -473,6 +482,7 @@ export async function updateLesson(lessonId: string, patch: LessonPatch): Promis
       order: updated.order,
       published: updated.published,
       isPreview: updated.isPreview,
+      paidOnly: updated.paidOnly,
       duration: updated.duration,
       hasVideo,
       hasContent,

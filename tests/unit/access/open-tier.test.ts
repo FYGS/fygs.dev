@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CourseAccessTier, SubscriptionStatus } from "@/lib/generated/prisma/browser";
-import { decideEntitlement } from "@/lib/access/entitlement";
+import { blocksPurchase, decideEntitlement } from "@/lib/access/entitlement";
 import { courseOffer } from "@/lib/access/offer";
 
 const open = { tier: CourseAccessTier.OPEN, enrolled: true, granted: false, purchased: false, refunded: false, subscription: null, isStaff: false };
@@ -43,5 +43,24 @@ describe("OPEN offer", () => {
   it("is its own kind, with the price when valid and null otherwise", () => {
     expect(courseOffer(CourseAccessTier.OPEN, 49)).toEqual({ kind: "open", price: 49 });
     expect(courseOffer(CourseAccessTier.OPEN, null)).toEqual({ kind: "open", price: null });
+  });
+});
+
+describe("purchase guard", () => {
+  const entitlement = (over: Partial<{ eligible: boolean; source: string | null; purchased: boolean; isStaff: boolean }>) =>
+    ({ eligible: true, source: "free", purchased: false, isStaff: false, ...over }) as never;
+
+  it("an OPEN course can be bought by a free follower, not by someone who already holds a paid right", () => {
+    expect(blocksPurchase(entitlement({}), CourseAccessTier.OPEN)).toBeNull();
+    expect(blocksPurchase(entitlement({ source: "subscription" }), CourseAccessTier.OPEN)).toBe("ALREADY_ENTITLED");
+    expect(blocksPurchase(entitlement({ source: "grant" }), CourseAccessTier.OPEN)).toBe("ALREADY_ENTITLED");
+    expect(blocksPurchase(entitlement({ purchased: true, source: "purchase" }), CourseAccessTier.OPEN)).toBe("ALREADY_PURCHASED");
+    expect(blocksPurchase(entitlement({ isStaff: true }), CourseAccessTier.OPEN)).toBe("ALREADY_ENTITLED");
+  });
+
+  it("a premium course keeps refusing anyone who is eligible", () => {
+    expect(blocksPurchase(entitlement({ source: "subscription" }), CourseAccessTier.PREMIUM)).toBe("ALREADY_ENTITLED");
+    expect(blocksPurchase(entitlement({ eligible: false, source: null }), CourseAccessTier.PREMIUM)).toBeNull();
+    expect(blocksPurchase(null, CourseAccessTier.PREMIUM)).toBeNull();
   });
 });

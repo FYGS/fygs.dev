@@ -8,6 +8,8 @@ export interface LockedNoticeProps {
   signedIn: boolean;
   /** Free course: enrolling is enough. */
   free: boolean;
+  /** Follows an OPEN course for free and asked for a paid step (quiz, lab, exam). */
+  assessmentsLocked: boolean;
   /** Holds a right but did not start the course yet. */
   eligible: boolean;
   lapsed: LapsedReason | null;
@@ -20,7 +22,7 @@ export interface LockedNoticeProps {
  * Why a link to the learning area brought the visitor back to the course page, and the one thing to do about it.
  * The reason comes from the visitor's entitlement (lib/access/entitlement.ts), not from the URL.
  */
-export function LockedNotice({ signedIn, free, eligible, lapsed, unpublished, returnTo }: LockedNoticeProps) {
+export function LockedNotice({ signedIn, free, assessmentsLocked, eligible, lapsed, unpublished, returnTo }: LockedNoticeProps) {
   const { title, body, action } = (() => {
     if (unpublished) {
       return { title: "Cette formation n’est plus proposée", body: "Elle a été retirée du catalogue. Votre progression est conservée.", action: null };
@@ -32,6 +34,13 @@ export function LockedNotice({ signedIn, free, eligible, lapsed, unpublished, re
           ? "Cette formation est gratuite : connectez-vous (ou créez un compte) et inscrivez-vous pour suivre toutes les étapes."
           : "Connectez-vous pour suivre cette formation, ou regardez les leçons d’aperçu gratuit.",
         action: { href: `/auth/login?callbackUrl=${encodeURIComponent(returnTo)}`, label: "Se connecter" },
+      };
+    }
+    if (assessmentsLocked) {
+      return {
+        title: "Cette étape est payante",
+        body: "Les leçons se suivent gratuitement. Les quiz, les labs, l’examen final et le certificat s’ouvrent avec l’achat de la formation ou un abonnement Premium : le bouton « Débloquer » de l’offre vous y mène.",
+        action: null,
       };
     }
     if (lapsed) return { ...LAPSED_REASON_TEXT[lapsed], action: null };

@@ -147,6 +147,7 @@ const lessonPatch = z.object({
   duration: z.number().int().nullable().optional(),
   published: z.boolean().optional(),
   isPreview: z.boolean().optional(),
+  paidOnly: z.boolean().optional(),
   captionsUrl: z.string().max(2000).nullable().optional(),
   transcript: z.string().max(curriculum.TRANSCRIPT_MAX_LENGTH + 1000).nullable().optional(),
 });

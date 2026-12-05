@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { AccessService } from "@/lib/access-service";
+import { getLessonAccess } from "@/lib/learning/lesson-access";
 import { coursesWithPreview, getEntitlement, getEntitlements } from "@/lib/access/entitlement";
 import { CourseAccessTier, PaymentKind, PaymentStatus, Role, SubscriptionStatus } from "@/lib/generated/prisma/client";
 import { resetDatabase } from "../../support/test-db";
@@ -33,6 +34,53 @@ describe("entitlement on a real database (lib/access/entitlement.ts)", () => {
     await enroll(user.id, free.id);
     expect(await getEntitlement(user.id, free.id)).toMatchObject({ entitled: true, source: "free" });
     expect(await AccessService.checkCourseAccess(user.id, free.id)).toMatchObject({ canAccessCourse: true, recordsProgress: true, accessReason: "ok" });
+  });
+
+  it("an OPEN course: lessons free once enrolled, assessments only with a paid right, closed again by a refund", async () => {
+    const user = await createUser();
+    const open = await createCourse({ accessTier: CourseAccessTier.OPEN });
+    await enroll(user.id, open.id);
+
+    expect(await AccessService.checkCourseAccess(user.id, open.id)).toMatchObject({
+      canAccessCourse: true,
+      canAccessAssessments: false,
+      recordsProgress: true,
+    });
+
+    const bought = await purchase(user.id, open.id);
+    expect(await AccessService.checkCourseAccess(user.id, open.id)).toMatchObject({ canAccessCourse: true, canAccessAssessments: true });
+
+    await db.payment.update({ where: { id: bought.id }, data: { status: PaymentStatus.REFUNDED } });
+    expect(await AccessService.checkCourseAccess(user.id, open.id)).toMatchObject({
+      canAccessCourse: true,
+      canAccessAssessments: false,
+      accessReason: "ok",
+    });
+    expect(await getEntitlement(user.id, open.id)).toMatchObject({ lapsed: null, source: "free" });
+  });
+
+  it("an OPEN course: an active subscription opens the assessments, and the author sees everything", async () => {
+    const [subscriber, author] = await Promise.all([createUser(), createUser({ role: Role.INSTRUCTOR })]);
+    const open = await createCourse({ accessTier: CourseAccessTier.OPEN, instructorId: author.id });
+    await enroll(subscriber.id, open.id);
+    await createSubscription(subscriber.id, { status: SubscriptionStatus.ACTIVE });
+
+    expect(await AccessService.checkCourseAccess(subscriber.id, open.id)).toMatchObject({ canAccessAssessments: true });
+    expect(await AccessService.checkCourseAccess(author.id, open.id)).toMatchObject({ canAccessAssessments: true, recordsProgress: false });
+  });
+
+  it("an OPEN course: a lesson flagged paid opens with a paid right only, the others stay free", async () => {
+    const user = await createUser();
+    const open = await createCourse({ accessTier: CourseAccessTier.OPEN });
+    await enroll(user.id, open.id);
+    const [free, lab] = await lessons(open.id, 2);
+    await db.lesson.update({ where: { id: lab.id }, data: { paidOnly: true } });
+
+    expect(await getLessonAccess(user, free.id)).toMatchObject({ canOpen: true, mode: "full" });
+    expect(await getLessonAccess(user, lab.id)).toMatchObject({ canOpen: false });
+
+    await purchase(user.id, open.id);
+    expect(await getLessonAccess(user, lab.id)).toMatchObject({ canOpen: true });
   });
 
   it("a visitor (no account) holds nothing", async () => {

@@ -12,7 +12,7 @@ Un cours peut être suivi gratuitement par tout apprenant inscrit, tandis que se
 - Un apprenant sans droit payant voit clairement ce qui est payant, pourquoi, et comment le débloquer.
 - Le droit payant existant garde son sens : un achat, un abonnement actif ou un accès accordé ouvrent tout ; un remboursement ou une contestation bancaire referment les contenus payants mais laissent la lecture gratuite.
 - Les cours déjà gratuits ou premium se comportent exactement comme avant.
-- Le niveau d'accès d'un cours se choisit dans le builder et par le serveur MCP d'écriture de formations.
+- Le niveau d'accès d'un cours se choisit dans le builder ; le serveur MCP d'écriture ne fixe ni niveau ni prix et marque seulement les leçons payantes.
 - Le certificat n'est jamais délivré sans droit payant, même si l'apprenant a lu toutes les leçons.
 
 ## Non-goals
@@ -28,15 +28,12 @@ Un cours peut être suivi gratuitement par tout apprenant inscrit, tandis que se
 - Le même apprenant, après achat ou avec un abonnement actif, accède à tout et peut obtenir le certificat.
 - Après remboursement ou contestation, il garde la lecture et perd les contenus payants.
 - La page publique du cours, le catalogue et le tableau de bord indiquent le niveau d'accès sans ambiguïté.
-- Un administrateur ou le serveur MCP peut mettre un cours dans ce niveau, et l'audit de cours n'exige pas de prix pour un cours gratuit à suivre.
+- Un administrateur peut mettre un cours dans ce niveau, et le serveur MCP peut marquer ses leçons payantes ; l'audit de cours recommande de marquer les labs.
 - Les cours gratuits et premium existants ne changent pas de comportement.
 
 ## Open Questions
 
-- TBD: un lab est-il identifié comme tel dans les données d'un cours (leçon marquée), ou faut-il l'identifier par une convention ?
-- TBD: le certificat de parcours (suite de cours) suit-il la même règle quand un cours du parcours est à ce niveau ?
-- TBD: un apprenant déjà inscrit à un cours qui passe à ce niveau garde-t-il ses résultats de quiz passés ?
-- TBD: le prix d'un cours à ce niveau est-il obligatoire pour l'achat unique, comme pour un cours premium ?
+None. Résolues : un lab est une leçon marquée payante par l'auteur ; le certificat de parcours suit la règle de chaque cours ; les résultats de quiz passés sont conservés ; le prix n'est pas requis pour suivre, il l'est pour publier et acheter, comme pour un cours premium.
 
 ## Stakeholders
 

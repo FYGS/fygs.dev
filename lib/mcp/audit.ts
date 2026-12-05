@@ -17,6 +17,8 @@ export interface AuditLesson {
   content: string;
   duration: number | null;
   isPreview: boolean;
+  /** Needs a paid right on an OPEN course. */
+  paidOnly?: boolean;
   hasVideo: boolean;
   transcript: string | null;
   resources: number;
@@ -46,6 +48,8 @@ export interface AuditInput {
     previewEnabled: boolean;
     thumbnail: string | null;
     tags: number;
+    /** FREE, PREMIUM or OPEN (lessons free to follow, assessments paid). */
+    accessTier?: string;
   };
   modules: AuditModule[];
   exam: { questions: number; passingScore: number; timeLimit: number | null; published: boolean } | null;
@@ -139,6 +143,10 @@ function auditCourseFields(input: AuditInput): AuditFinding[] {
   if (course.tags < 1) out.push(rec("tags", "Aucune étiquette : en choisir parmi list_tags."));
 
   const lessons = modules.flatMap((m) => m.lessons);
+  if (course.accessTier === "OPEN") {
+    const freeLabs = lessons.filter((l) => isLab(l.content) && !l.paidOnly).length;
+    if (freeLabs > 0) out.push(rec("open-tier", `Cours OPEN : ${freeLabs} lab(s) restent gratuits. Les labs sont payants avec les quiz et l'examen : set_lesson_flags, paidOnly.`));
+  }
   if (!lessons.some((l) => /projet/i.test(l.title) && /crit[èe]res/i.test(l.content))) {
     out.push(req("final-project", "Pas de leçon « projet final » avec des critères de réussite."));
   }
@@ -262,6 +270,7 @@ export async function loadAuditInput(courseId: string): Promise<AuditInput | nul
       publicResources: true,
       publicEvaluation: true,
       previewEnabled: true,
+      accessTier: true,
       thumbnail: true,
       _count: { select: { tags: true } },
       modules: {
@@ -271,7 +280,7 @@ export async function loadAuditInput(courseId: string): Promise<AuditInput | nul
           title: true,
           lessons: {
             orderBy: { order: "asc" },
-            select: { id: true, title: true, content: true, duration: true, isPreview: true, videoUrl: true, transcript: true, _count: { select: { resources: true } } },
+            select: { id: true, title: true, content: true, duration: true, isPreview: true, paidOnly: true, videoUrl: true, transcript: true, _count: { select: { resources: true } } },
           },
           quizzes: { select: { id: true, questions: { orderBy: { order: "asc" }, select: { options: true, correct: true, explanation: true } } } },
           _count: { select: { supports: true } },
@@ -294,6 +303,7 @@ export async function loadAuditInput(courseId: string): Promise<AuditInput | nul
       previewEnabled: course.previewEnabled,
       thumbnail: course.thumbnail,
       tags: course._count.tags,
+      accessTier: course.accessTier,
     },
     modules: course.modules.map((m) => ({
       id: m.id,
@@ -304,6 +314,7 @@ export async function loadAuditInput(courseId: string): Promise<AuditInput | nul
         content: l.content ?? "",
         duration: l.duration,
         isPreview: l.isPreview,
+        paidOnly: l.paidOnly,
         hasVideo: Boolean(l.videoUrl?.trim()),
         transcript: l.transcript,
         resources: l._count.resources,

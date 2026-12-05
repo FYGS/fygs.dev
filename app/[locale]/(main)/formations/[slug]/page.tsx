@@ -157,7 +157,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
   const canOpen = (item: OutlineItem) => canOpenItem(access.mode, item, outline, previewIds, access.assessmentsUnlocked);
 
   // "Aperçu gratuit" marks the lessons the sample rule opens (flagged ones, and the first one when the course offers it)
-  const sections = buildCurriculumView(outline, course.slug, { isDone, nextId: entitled ? (progress.next?.id ?? null) : null, canOpen }).map(
+  const sections = buildCurriculumView(outline, course.slug, { isDone, nextId: entitled ? (progress.next?.id ?? null) : null, canOpen, openTier: course.accessTier === "OPEN" }).map(
     (section) => ({ ...section, items: section.items.map((item) => ({ ...item, isPreview: !entitled && previewIds.has(item.id) })) }),
   );
   const stats = curriculumStats(outline);
@@ -176,7 +176,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
           : access.eligible
             ? "eligible"
             : "none";
-  const paymentPending = query.success === "true" && !entitled;
+  const paymentPending = query.success === "true" && !(entitled && access.assessmentsUnlocked);
   const returnTo =
     query.from && query.from.startsWith(`/learn/${course.slug}`) ? query.from : `/formations/${course.slug}`;
 
@@ -190,6 +190,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
         continueHref={progress.next ? itemHref(course.slug, progress.next) : `/learn/${course.slug}`}
         continueLabel={progress.done > 0 ? (progress.next ? "Reprendre la formation" : "Revoir la formation") : "Commencer la formation"}
         hasPreview={previewIds.size > 0}
+        assessmentsUnlocked={access.assessmentsUnlocked}
         paymentPending={paymentPending}
         includes={{
           lessons: stats.lessons,
@@ -222,11 +223,12 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
             </Button>
           </p>
         )}
-        {query.locked === "1" && !entitled && access.mode !== "staff" && (
+        {query.locked === "1" && !(entitled && access.assessmentsUnlocked) && access.mode !== "staff" && (
           <div className="mb-6">
             <LockedNotice
               signedIn={!!user}
-              free={offer.kind === "free"}
+              free={offer.kind === "free" || offer.kind === "open"}
+              assessmentsLocked={entitled && !access.assessmentsUnlocked}
               eligible={access.eligible && !access.isEnrolled}
               lapsed={access.lapsed}
               unpublished={!course.published}

@@ -38,6 +38,13 @@ describe("curriculum view", () => {
     expect(sections[0].items[2]).toMatchObject({ kind: "quiz", questionCount: 2, href: null });
   });
 
+  it("marks the paid steps of an OPEN course: quizzes, the exam and the lessons flagged paid", () => {
+    const sections = view({ openTier: true, canOpen: (i) => i.kind === "lesson" });
+    const items = sections.flatMap((s) => s.items);
+    expect(items.filter((i) => i.paid).map((i) => i.kind)).toEqual(["quiz", "exam"]);
+    expect(view().flatMap((s) => s.items).some((i) => i.paid)).toBe(false);
+  });
+
   it("counts what the course holds", () => {
     expect(curriculumStats(outline)).toEqual({ modules: 2, lessons: 3, quizzes: 1, hasExam: true, minutes: 30 });
   });

@@ -65,7 +65,7 @@ export function LessonDrawer({ courseSlug, courseLive, lessonId, onClose, onLess
   );
 }
 
-type Draft = Pick<LessonDetail, "title" | "description" | "content" | "videoUrl" | "duration" | "isPreview" | "captionsUrl" | "transcript">;
+type Draft = Pick<LessonDetail, "title" | "description" | "content" | "videoUrl" | "duration" | "isPreview" | "paidOnly" | "captionsUrl" | "transcript">;
 
 function LessonEditor({
   lessonId,
@@ -149,6 +149,7 @@ function LessonFields({
     videoUrl: initial.videoUrl,
     duration: initial.duration,
     isPreview: initial.isPreview,
+    paidOnly: initial.paidOnly,
     captionsUrl: initial.captionsUrl,
     transcript: initial.transcript,
   });
@@ -375,6 +376,13 @@ function LessonFields({
               )}
             </div>
             <Switch id="lesson-preview" checked={draft.isPreview} onCheckedChange={(checked) => edit({ isPreview: checked })} />
+          </div>
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-0.5">
+              <Label htmlFor="lesson-paid">Leçon payante</Label>
+              <p className="text-sm text-muted-foreground">Pour un lab ou une solution dans une formation « Suivi gratuit » : réservée à qui a acheté la formation ou s&apos;est abonné. Sans effet sur une formation gratuite ou premium.</p>
+            </div>
+            <Switch id="lesson-paid" checked={draft.paidOnly} onCheckedChange={(checked) => edit({ paidOnly: checked })} />
           </div>
         </section>
       </div>

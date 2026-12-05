@@ -229,6 +229,21 @@ export async function getEntitlements(viewer: Viewer | string | null, courseIds:
   };
 }
 
+/**
+ * Why a learner cannot start buying a course, or `null` when they can. On an OPEN course everyone is eligible (the
+ * lessons are free), so only a paid right (purchase, subscription, grant) or staff blocks the purchase there.
+ */
+export function blocksPurchase(
+  entitlement: Pick<CourseEntitlement, "eligible" | "source" | "purchased" | "isStaff"> | null | undefined,
+  tier: CourseAccessTier,
+): "ALREADY_PURCHASED" | "ALREADY_ENTITLED" | null {
+  if (!entitlement) return null;
+  if (entitlement.purchased) return "ALREADY_PURCHASED";
+  if (entitlement.isStaff) return "ALREADY_ENTITLED";
+  const holdsRight = tier === CourseAccessTier.OPEN ? entitlement.source !== "free" && entitlement.source !== null : entitlement.eligible;
+  return holdsRight ? "ALREADY_ENTITLED" : null;
+}
+
 /** Entitlement of one course; `null` when the course does not exist. */
 export async function getEntitlement(viewer: Viewer | string | null, courseId: string): Promise<CourseEntitlement | null> {
   return (await getEntitlements(viewer, [courseId])).courses.get(courseId) ?? null;
