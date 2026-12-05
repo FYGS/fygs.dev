@@ -89,7 +89,7 @@ export const getLearningContext = cache(async (slug: string): Promise<LearningPa
     state,
     previewLessonIds: access.previewLessonIds,
     supportCount,
-    canOpen: (item) => canOpenItem(mode, item, state.outline, preview),
+    canOpen: (item) => canOpenItem(mode, item, state.outline, preview, access.assessmentsUnlocked),
     returnTo,
   };
 });

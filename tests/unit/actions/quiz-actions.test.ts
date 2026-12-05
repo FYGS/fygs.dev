@@ -58,7 +58,7 @@ const quiz = { courseId: "course-1", course: { slug: "course-one", published: tr
 beforeEach(() => {
   vi.clearAllMocks();
   m.getSession.mockResolvedValue({ user: { id: "user-1" } });
-  m.checkCourseAccess.mockResolvedValue({ canAccessCourse: true, recordsProgress: true });
+  m.checkCourseAccess.mockResolvedValue({ canAccessCourse: true, canAccessAssessments: true, recordsProgress: true });
   m.quizFindUnique.mockResolvedValue(quiz);
   m.resultUpsert.mockResolvedValue({});
   m.resultFindUnique.mockResolvedValue(null);
@@ -96,6 +96,26 @@ const sittings = (open: { id: string }[], finished: unknown[] = []) => {
   );
   m.attemptFindFirst.mockResolvedValue(open.length > 0 ? { id: open[open.length - 1].id } : null);
 };
+
+describe("OPEN course: a learner without a paid right takes no quiz", () => {
+  beforeEach(() => {
+    m.checkCourseAccess.mockResolvedValue({ canAccessCourse: true, canAccessAssessments: false, recordsProgress: true });
+  });
+
+  it("refuses the feedback on an answer and reveals nothing", async () => {
+    m.questionFindFirst.mockResolvedValue({ ...questions[0], quiz: { courseId: "course-1", course: { published: true } } });
+    const result = await checkQuizAnswer({ quizId: "quiz-1", questionId: "q1", selectedOption: 1 });
+    expect(result).toEqual({ success: false, error: "Accès refusé" });
+    expect(m.attemptCreate).not.toHaveBeenCalled();
+    expect(m.answerCreateMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses the submission and saves no result", async () => {
+    const result = await submitQuizAnswers({ quizId: "quiz-1", courseId: "course-1", answers: [{ questionId: "q1", selectedOption: 1 }] });
+    expect(result).toMatchObject({ success: false, error: "Accès refusé" });
+    expect(m.resultUpsert).not.toHaveBeenCalled();
+  });
+});
 
 describe("checkQuizAnswer", () => {
   const input = { quizId: "quiz-1", questionId: "q1", selectedOption: 1 };

@@ -46,6 +46,8 @@ export interface LearnerAccess {
   lapsed: LapsedReason | null;
   /** The free sample lessons of the course (published lessons only). */
   previewLessonIds: string[];
+  /** Quizzes, paid lessons and the exam are open (always true except on an OPEN course without a paid right). */
+  assessmentsUnlocked: boolean;
 }
 
 export async function resolveLearnerAccess(input: LearnerAccessInput): Promise<LearnerAccess> {
@@ -66,6 +68,7 @@ export async function resolveLearnerAccess(input: LearnerAccessInput): Promise<L
     eligible: entitlement?.eligible ?? false,
     lapsed: entitlement?.lapsed ?? null,
     previewLessonIds: preview,
+    assessmentsUnlocked: entitlement?.assessmentsUnlocked ?? false,
   };
 
   if (entitlement?.entitled && entitlement.source === "staff") return { mode: "staff", ...base };
@@ -77,7 +80,9 @@ export async function resolveLearnerAccess(input: LearnerAccessInput): Promise<L
 
 /**
  * Whether `item` can be opened in `mode`. In preview mode only the free sample lessons open; quizzes and the exam
- * need full access (they record results); the staff may open anything.
+ * need full access (they record results); the staff may open anything. `assessmentsUnlocked` is false for an
+ * enrolled learner of an OPEN course who holds no paid right: they open the free lessons, not the quizzes, the exam or
+ * the lessons marked `paidOnly`.
  *
  * `preview` is the set of sample lesson ids (`LearnerAccess.previewLessonIds`). A boolean is still accepted from
  * older callers and means "the outline has flagged lessons": then only flagged lessons open, otherwise the first one.
@@ -87,9 +92,11 @@ export function canOpenItem(
   item: OutlineItem,
   outline: CourseOutline,
   preview: ReadonlySet<string> | readonly string[] | boolean,
+  assessmentsUnlocked: boolean,
 ): boolean {
-  if (mode === "full" || mode === "staff") return true;
-  if (mode === "none" || item.kind !== "lesson") return false;
+  if (mode === "staff") return true;
+  if (mode === "full") return assessmentsUnlocked || (item.kind === "lesson" && !item.paidOnly);
+  if (mode === "none" || item.kind !== "lesson" || item.paidOnly) return false;
   if (typeof preview !== "boolean") {
     return (preview instanceof Set ? preview : new Set(preview as readonly string[])).has(item.id);
   }

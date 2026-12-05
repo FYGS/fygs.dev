@@ -22,6 +22,11 @@ export interface UserAccess {
   canAccessCourse: boolean;
   /** Same as `canAccessCourse`. */
   canAccessLessons: boolean;
+  /**
+   * May take the quizzes, the paid lessons and the final exam, and obtain the certificate. Same as `canAccessCourse`
+   * except on an OPEN course, where it needs a purchase, a subscription, a grant, or staff.
+   */
+  canAccessAssessments: boolean;
   /** Entitled by a real right (not only as staff): progress, results and certificates are recorded. */
   recordsProgress: boolean;
   subscriptionStatus?: string;
@@ -47,6 +52,7 @@ export class AccessService {
         isEnrolledInCourse: false,
         canAccessCourse: false,
         canAccessLessons: false,
+        canAccessAssessments: false,
         recordsProgress: false,
         subscriptionStatus: subscription?.status,
         subscriptionCancelAtPeriodEnd: subscription?.cancelAtPeriodEnd,
@@ -76,6 +82,7 @@ export class AccessService {
       isEnrolledInCourse: entitlement.enrolled,
       canAccessCourse,
       canAccessLessons: canAccessCourse,
+      canAccessAssessments: canAccessCourse && entitlement.assessmentsUnlocked,
       recordsProgress: canAccessCourse && entitlement.source !== "staff",
       subscriptionStatus: subscription?.status,
       subscriptionCancelAtPeriodEnd: subscription?.cancelAtPeriodEnd,

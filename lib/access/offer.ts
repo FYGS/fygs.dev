@@ -9,18 +9,22 @@ import type { CourseEntitlement, LapsedReason } from "./entitlement";
 
 export type CourseOffer =
   | { kind: "free" }
+  /** Lessons free to follow; quizzes, labs, exam and certificate are paid. `price` null: only the subscription unlocks them. */
+  | { kind: "open"; price: number | null }
   /** `price` null: the course cannot be bought on its own (no valid price), only the subscription opens it. */
   | { kind: "premium"; price: number | null };
 
 export function courseOffer(tier: CourseAccessTier | string, price: number | string | { toString(): string } | null | undefined): CourseOffer {
-  if (tier !== CourseAccessTier.PREMIUM) return { kind: "free" };
+  if (tier !== CourseAccessTier.PREMIUM && tier !== CourseAccessTier.OPEN) return { kind: "free" };
   const value = Number(price ?? 0);
-  return { kind: "premium", price: Number.isFinite(value) && value >= MIN_COURSE_PRICE_EUR ? value : null };
+  const valid = Number.isFinite(value) && value >= MIN_COURSE_PRICE_EUR ? value : null;
+  return tier === CourseAccessTier.OPEN ? { kind: "open", price: valid } : { kind: "premium", price: valid };
 }
 
 /** "Gratuite", "49,99 €", "Inclus dans Premium". */
 export function offerPriceLabel(offer: CourseOffer): string {
   if (offer.kind === "free") return "Gratuite";
+  if (offer.kind === "open") return "Suivi gratuit";
   return offer.price === null ? "Inclus dans Premium" : formatPrice(offer.price, { freeLabel: false });
 }
 

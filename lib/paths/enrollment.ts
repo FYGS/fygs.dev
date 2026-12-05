@@ -117,11 +117,11 @@ export async function pathCourseAccess(
       const offer = courseOffer(c.accessTier, c.price);
       const needs: PathCourseAccess["needs"] = entitlement?.entitled
         ? "open"
-        : entitlement?.eligible || (viewer && offer.kind === "free")
+        : entitlement?.eligible || (viewer && (offer.kind === "free" || offer.kind === "open"))
           ? "enrol"
           : !viewer
             ? "sign_in"
-            : offer.kind === "premium" && offer.price !== null
+            : (offer.kind === "premium" || offer.kind === "open") && offer.price !== null
               ? "buy_or_subscribe"
               : "subscribe";
       return [c.courseId, { courseId: c.courseId, offer, priceLabel: offerPriceLabel(offer), status: viewerStatus(entitlement), needs }];

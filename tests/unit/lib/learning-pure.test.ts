@@ -50,20 +50,41 @@ describe("who may open what", () => {
 
   it("opens everything to an enrolled learner and to the author", () => {
     for (const mode of ["full", "staff"] as const) {
-      expect(outline.items.every((i) => canOpenItem(mode, i, outline, true))).toBe(true);
+      expect(outline.items.every((i) => canOpenItem(mode, i, outline, true, true))).toBe(true);
     }
-    expect(outline.items.some((i) => canOpenItem("none", i, outline, true))).toBe(false);
+    expect(outline.items.some((i) => canOpenItem("none", i, outline, true, true))).toBe(false);
+  });
+
+  it("on an OPEN course, an enrolled learner without a paid right opens the free lessons, not the quiz, the exam or a paid lesson", () => {
+    const paidLab = { ...lesson2, paidOnly: true } as typeof lesson2;
+    const exam = outline.items.find((i) => i.kind === "exam")!;
+    expect(canOpenItem("full", lesson1, outline, true, false)).toBe(true);
+    expect(canOpenItem("full", lesson2, outline, true, false)).toBe(true);
+    expect(canOpenItem("full", paidLab, outline, true, false)).toBe(false);
+    expect(canOpenItem("full", quiz, outline, true, false)).toBe(false);
+    expect(canOpenItem("full", exam, outline, true, false)).toBe(false);
+  });
+
+  it("opens a paid lesson, the quiz and the exam once the right is paid, and to the author always", () => {
+    const paidLab = { ...lesson2, paidOnly: true } as typeof lesson2;
+    expect(canOpenItem("full", paidLab, outline, true, true)).toBe(true);
+    expect(canOpenItem("staff", paidLab, outline, true, false)).toBe(true);
+  });
+
+  it("never opens a paid lesson as a free sample", () => {
+    const paidSample = { ...lesson1, paidOnly: true } as typeof lesson1;
+    expect(canOpenItem("preview", paidSample, outline, true, false)).toBe(false);
   });
 
   it("opens only the flagged lessons to a previewer, never a quiz or the exam", () => {
     expect(outlineHasFlaggedPreview(outline)).toBe(true);
-    expect(canOpenItem("preview", lesson1, outline, true)).toBe(true);
-    expect(canOpenItem("preview", lesson2, outline, true)).toBe(false);
-    expect(canOpenItem("preview", quiz, outline, true)).toBe(false);
+    expect(canOpenItem("preview", lesson1, outline, true, false)).toBe(true);
+    expect(canOpenItem("preview", lesson2, outline, true, false)).toBe(false);
+    expect(canOpenItem("preview", quiz, outline, true, false)).toBe(false);
   });
 
   it("falls back to the first lesson when none is flagged", () => {
-    expect(canOpenItem("preview", lesson1, outline, false)).toBe(true);
+    expect(canOpenItem("preview", lesson1, outline, false, false)).toBe(true);
     expect(canOpenItem("preview", lesson2, outline, false)).toBe(false);
   });
 });

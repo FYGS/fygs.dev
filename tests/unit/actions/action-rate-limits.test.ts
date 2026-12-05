@@ -22,7 +22,7 @@ vi.mock("@/lib/reading-stats", () => ({
   incrementShareCount: vi.fn().mockResolvedValue(1),
 }));
 vi.mock("@/lib/access-service", () => ({
-  AccessService: { checkCourseAccess: vi.fn().mockResolvedValue({ canAccessCourse: true }) },
+  AccessService: { checkCourseAccess: vi.fn().mockResolvedValue({ canAccessCourse: true, canAccessAssessments: true }) },
 }));
 vi.mock("@/lib/structured-logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },

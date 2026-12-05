@@ -12,7 +12,7 @@ export interface PathCourseView {
   description: string;
   thumbnail: string | null;
   level: PathLevel;
-  accessTier: "FREE" | "PREMIUM";
+  accessTier: "FREE" | "PREMIUM" | "OPEN";
   price: number | null;
   /** Unpublished since it was added to the path */
   available: boolean;

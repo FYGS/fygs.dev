@@ -87,6 +87,10 @@ export class CertificateService {
         if (!access.canAccessCourse) {
           throw new Error("User is no longer entitled to the course");
         }
+        // On an OPEN course the lessons are free to follow, the certificate is not
+        if (!access.canAccessAssessments) {
+          throw new Error("The certificate requires a purchase or a subscription");
+        }
 
         // Re-verify completion from the records, whatever the caller claims
         const { progress } = await loadLearnerCourseState(userId, courseId);

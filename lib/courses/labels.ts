@@ -24,6 +24,7 @@ export const LEVEL_LABELS: Record<CourseLevel, string> = {
 export const TIER_LABELS: Record<CourseAccessTier, string> = {
   FREE: "Gratuite",
   PREMIUM: "Premium",
+  OPEN: "Suivi gratuit",
 };
 
 /** Badge colours readable in the light and the dark theme (contrast checked by the accessibility audit). */

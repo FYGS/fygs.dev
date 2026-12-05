@@ -15,7 +15,7 @@ export interface ReadinessInput {
   title: string;
   description: string;
   thumbnail: string | null;
-  accessTier: "FREE" | "PREMIUM";
+  accessTier: "FREE" | "PREMIUM" | "OPEN";
   price: number | null;
   lessons: ReadinessLesson[];
 }
@@ -68,7 +68,7 @@ export function lessonStatus(lesson: {
 export function checkPublishReadiness(course: ReadinessInput): Readiness {
   const published = course.lessons.filter((l) => l.published);
   const empty = published.filter((l) => !l.hasVideo && !l.hasContent);
-  const paid = course.accessTier === "PREMIUM";
+  const paid = course.accessTier === "PREMIUM" || course.accessTier === "OPEN";
 
   const items: ReadinessItem[] = [
     {

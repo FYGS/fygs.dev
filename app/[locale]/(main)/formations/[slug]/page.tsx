@@ -154,7 +154,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
 
   const entitled = access.mode === "full";
   const previewIds = new Set(access.previewLessonIds);
-  const canOpen = (item: OutlineItem) => canOpenItem(access.mode, item, outline, previewIds);
+  const canOpen = (item: OutlineItem) => canOpenItem(access.mode, item, outline, previewIds, access.assessmentsUnlocked);
 
   // "Aperçu gratuit" marks the lessons the sample rule opens (flagged ones, and the first one when the course offers it)
   const sections = buildCurriculumView(outline, course.slug, { isDone, nextId: entitled ? (progress.next?.id ?? null) : null, canOpen }).map(

@@ -209,7 +209,7 @@ export async function checkQuizAnswer(
       userId,
       question.quiz.courseId,
     );
-    if (!access.canAccessCourse) return { success: false, error: "Accès refusé" };
+    if (!access.canAccessCourse || !access.canAccessAssessments) return { success: false, error: "Accès refusé" };
     // The author (or an admin) trying the quiz holds no learner's right: feedback is shown, nothing is recorded
     const staffPreview = !access.recordsProgress;
 
@@ -302,7 +302,7 @@ export async function submitQuizAnswers(
     }
 
     const access = await AccessService.checkCourseAccess(userId, courseId);
-    if (!access.canAccessCourse) return { success: false, error: "Accès refusé" };
+    if (!access.canAccessCourse || !access.canAccessAssessments) return { success: false, error: "Accès refusé" };
     const staffPreview = !access.recordsProgress;
 
     const submitted = new Map<string, number>();

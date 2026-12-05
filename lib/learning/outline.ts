@@ -29,6 +29,8 @@ export interface OutlineLessonInput {
   duration: number | null;
   moduleId: string | null;
   isPreview?: boolean;
+  /** In an OPEN course, a lesson that needs a paid right (a lab, a solution). */
+  paidOnly?: boolean;
   /** false for a draft, which only the course staff's outline contains */
   published?: boolean;
 }
@@ -56,6 +58,8 @@ export type OutlineItem =
       title: string;
       duration: number | null;
       isPreview: boolean;
+      /** Needs a paid right on an OPEN course (see `canOpenItem`) */
+      paidOnly: boolean;
       moduleId: string | null;
       /** A draft lesson, shown to the course staff only (author preview) */
       draft?: boolean;
@@ -90,6 +94,7 @@ export function buildOutline(input: {
     title: l.title,
     duration: l.duration,
     isPreview: l.isPreview ?? false,
+    paidOnly: l.paidOnly ?? false,
     moduleId: l.moduleId,
     ...(l.published === false && { draft: true }),
   });

@@ -57,7 +57,7 @@ export interface CourseOption {
   title: string;
   level: PathLevel;
   thumbnail: string | null;
-  accessTier: "FREE" | "PREMIUM";
+  accessTier: "FREE" | "PREMIUM" | "OPEN";
   published: boolean;
   lessonsCount: number;
 }

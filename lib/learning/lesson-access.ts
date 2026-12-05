@@ -35,6 +35,6 @@ export async function getLessonAccess(
   const access = await resolveLearnerAccess({ userId: viewer?.id ?? null, role: viewer?.role, course: lesson.course, outline });
   const item = outline.items.find((i) => i.kind === "lesson" && i.id === lesson.id);
   const canOpen =
-    access.mode === "staff" || (lesson.published && !!item && canOpenItem(access.mode, item, outline, new Set(access.previewLessonIds)));
+    access.mode === "staff" || (lesson.published && !!item && canOpenItem(access.mode, item, outline, new Set(access.previewLessonIds), access.assessmentsUnlocked));
   return { canOpen, mode: access.mode, captionsUrl: canOpen ? lesson.captionsUrl : null, courseId: lesson.course.id };
 }
