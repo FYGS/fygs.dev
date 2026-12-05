@@ -473,7 +473,7 @@ export function PathEditor({ initial, courseOptions }: { initial: PathEditorInit
                         <p className="truncate font-medium">{course.title}</p>
                         <p className="text-xs text-muted-foreground">
                           {LEVEL_LABELS[course.level]} · {course.lessonsCount} leçon{course.lessonsCount > 1 ? "s" : ""} ·{" "}
-                          {course.accessTier === "PREMIUM" ? "Premium" : "Gratuite"}
+                          {course.accessTier === "PREMIUM" ? "Premium" : course.accessTier === "OPEN" ? "Suivi gratuit" : "Gratuite"}
                         </p>
                       </div>
                       <Button

@@ -18,6 +18,8 @@ export interface LearningPageContext {
   /** Ids of the free sample lessons of the course. */
   previewLessonIds: string[];
   supportCount: number;
+  /** Quizzes, paid lessons and the exam are open (false for a free follower of an OPEN course). */
+  assessmentsUnlocked: boolean;
   /** Whether the visitor may open this item (see lib/learning/access.ts). */
   canOpen: (item: OutlineItem) => boolean;
   /** The step that was asked for (from the proxy), to come back to after signing in or opening the course. */
@@ -32,8 +34,12 @@ export const lockedHref = (courseSlug: string, reason: string, returnTo: string)
  * For a step the visitor cannot open (a free sample visitor on a quiz, a lesson outside the sample...): a visitor
  * without an account signs in first, a learner is shown on the course page what opens it; both come back here.
  */
-export function leaveStep(ctx: Pick<LearningPageContext, "user" | "course">, here: string): never {
-  redirect(ctx.user ? lockedHref(ctx.course.slug, "not_enrolled", here) : learnLoginHref(here));
+export function leaveStep(
+  ctx: Pick<LearningPageContext, "user" | "course">,
+  here: string,
+  reason: "not_enrolled" | "assessments_paid" = "not_enrolled",
+): never {
+  redirect(ctx.user ? lockedHref(ctx.course.slug, reason, here) : learnLoginHref(here));
 }
 
 /** Where to send someone who must sign in to see this course: back here once signed in. */
@@ -89,6 +95,7 @@ export const getLearningContext = cache(async (slug: string): Promise<LearningPa
     state,
     previewLessonIds: access.previewLessonIds,
     supportCount,
+    assessmentsUnlocked: access.assessmentsUnlocked,
     canOpen: (item) => canOpenItem(mode, item, state.outline, preview, access.assessmentsUnlocked),
     returnTo,
   };

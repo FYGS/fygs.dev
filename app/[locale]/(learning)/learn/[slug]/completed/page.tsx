@@ -55,7 +55,7 @@ export default async function CompletedPage({ params }: CompletedPageProps) {
           Vous avez terminé {progress.done} étape{progress.done > 1 ? "s" : ""} sur {progress.total} ({progress.percent} %). Le certificat est
           délivré quand toutes les leçons, tous les quiz{progress.exam.required ? " et l’examen final" : ""} sont terminés.
         </p>
-        {progress.next && (
+        {progress.next && ctx.canOpen(progress.next) && (
           <Button asChild size="lg">
             <Link href={itemHref(ctx.course.slug, progress.next)}>
               Continuer : {progress.next.title} <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
@@ -92,8 +92,9 @@ export default async function CompletedPage({ params }: CompletedPageProps) {
         </section>
       ) : (
         <p role="status" className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Le certificat n’a pas pu être délivré : il faut un accès actif à la formation. Dès que votre accès est rétabli, il vous est remis
-          automatiquement.{" "}
+          {ctx.assessmentsUnlocked
+            ? "Le certificat n’a pas pu être délivré : il faut un accès actif à la formation. Dès que votre accès est rétabli, il vous est remis automatiquement."
+            : "Les leçons sont terminées. Le certificat est réservé à qui a acheté la formation ou s’est abonné : l’offre est sur la page de la formation."}{" "}
           <Link href={`/formations/${ctx.course.slug}`} className="underline">
             Voir la formation
           </Link>

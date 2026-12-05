@@ -121,7 +121,7 @@ export async function requestRefund(
             userId,
             issuedAt: { gte: windowStart },
             course: {
-              accessTier: CourseAccessTier.PREMIUM,
+              accessTier: { in: [CourseAccessTier.PREMIUM, CourseAccessTier.OPEN] },
               payments: { none: { userId, kind: PaymentKind.COURSE, status: PaymentStatus.COMPLETED } },
             },
           },

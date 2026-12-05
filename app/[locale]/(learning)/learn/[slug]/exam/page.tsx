@@ -21,6 +21,7 @@ export default async function ExamPage({ params }: ExamPageProps) {
   const ctx = await getLearningContext(slug);
   // The exam records a result: a visitor signs in, a free-sample learner opens the course first
   if (!ctx.user || ctx.mode === "preview") leaveStep(ctx, `/learn/${ctx.course.slug}/exam`);
+  if (ctx.mode === "full" && !ctx.assessmentsUnlocked) leaveStep(ctx, `/learn/${ctx.course.slug}/exam`, "assessments_paid");
   const user = ctx.user;
   const staff = ctx.mode === "staff";
 

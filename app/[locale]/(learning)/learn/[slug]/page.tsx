@@ -17,7 +17,8 @@ export default async function LearnIndexPage({ params }: LearnIndexProps) {
   const { outline, progress } = ctx.state;
 
   if (progress.next) {
-    const target = ctx.mode === "preview" ? outline.items.find(ctx.canOpen) : progress.next;
+    // The next step, unless this visitor cannot open it (a sample visitor, or a free follower of an OPEN course)
+    const target = ctx.canOpen(progress.next) ? progress.next : outline.items.find(ctx.canOpen);
     if (target) redirect(itemHref(ctx.course.slug, target));
   }
   if (ctx.mode === "full" && progress.isComplete) redirect(`/learn/${ctx.course.slug}/completed`);

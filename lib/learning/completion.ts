@@ -127,7 +127,7 @@ export async function completeCourseIfDone(userId: string, courseId: string): Pr
 
   // Finished, but a certificate is only for a learner who is still entitled to the course
   const access = await AccessService.checkCourseAccess(userId, courseId);
-  if (!access.canAccessCourse) {
+  if (!access.canAccessCourse || !access.canAccessAssessments) {
     return { progress, isComplete: true, certificate: null, justIssued: false, courseXp: null };
   }
 
