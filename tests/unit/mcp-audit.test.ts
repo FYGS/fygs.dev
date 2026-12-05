@@ -118,7 +118,7 @@ describe("audit_course rules", () => {
     const open = auditCourseData(input);
     expect(rules(open)).toContain("open-tier");
     expect(open.required).toBe(0);
-    for (const module of input.modules) for (const l of module.lessons) if (l.title === "Lab") l.paidOnly = true;
+    for (const mod of input.modules) for (const l of mod.lessons) if (l.title === "Lab") l.paidOnly = true;
     expect(rules(auditCourseData(input))).not.toContain("open-tier");
   });
 
